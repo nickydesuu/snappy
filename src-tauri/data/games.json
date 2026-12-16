@@ -252,5 +252,59 @@
       }
     ],
     "presets": { "Competitivo": { "vsync": "off", "reflex": "on", "fullscreen": "fullscreen" } }
+  },
+  {
+    "id": "rocketleague",
+    "name": "Rocket League",
+    "format": "ini",
+    "config": ["%DOCUMENTS%\\My Games\\Rocket League\\TAGame\\Config\\TASystemSettings.ini"],
+    "options": [
+      {
+        "id": "effects",
+        "label": "Efectos",
+        "description": "Competitivo: sin desenfoque, bloom, destellos ni sombras dinámicas. Ves la pelota más limpia y ganas FPS estables.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "competitive", "label": "Competitivo", "writes": [
+            ["SystemSettings", "MotionBlur", "False"],
+            ["SystemSettings", "AmbientOcclusion", "False"],
+            ["SystemSettings", "Bloom", "False"],
+            ["SystemSettings", "DepthOfField", "False"],
+            ["SystemSettings", "LensFlares", "False"],
+            ["SystemSettings", "LightShafts", "False"],
+            ["SystemSettings", "DynamicShadows", "False"],
+            ["SystemSettings", "DynamicLights", "False"],
+            ["SystemSettings", "Distortion", "False"]
+          ] }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag (limita los FPS dentro del juego).",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["SystemSettings", "UseVsync", "False"]] }
+        ]
+      },
+      {
+        "id": "resolution",
+        "label": "Resolución",
+        "description": "Pantalla completa exclusiva a la resolución elegida.",
+        "template": [
+          ["SystemSettings", "ResX", "{w}"],
+          ["SystemSettings", "ResY", "{h}"],
+          ["SystemSettings", "Fullscreen", "True"],
+          ["SystemSettings", "Borderless", "False"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Nativa" },
+          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
+          { "id": "2560x1440", "label": "2560×1440", "vars": { "w": "2560", "h": "1440" } },
+          { "id": "1600x900", "label": "1600×900", "vars": { "w": "1600", "h": "900" } }
+        ]
+      }
+    ],
+    "presets": { "Competitivo": { "effects": "competitive", "vsync": "off" } }
   }
 ]

@@ -8,7 +8,16 @@ pub struct Profile {
 
 pub const PROFILES: &[Profile] = &[
     Profile {
-        id: "competitive",
+        id: "smooth",
+        tweaks: &[
+            "optimize_fps_input_lag", "hags_on", "timer_resolution_global", "game_mode_on", "menu_show_delay",
+            "explorer_fast", "classic_context_menu", "no_web_search", "start_no_recommendations", "explorer_no_ads",
+            "settings_no_suggestions", "browser_background_off", "reduce_background_services", "ntfs_optimize",
+            "snap_flyout_off", "wallpaper_full_quality", "taskbar_no_badges", "vivaldi_smooth_scroll", "vivaldi_memory_saver",
+        ],
+    },
+    Profile {
+        id: "performance",
         tweaks: &[
             "optimize_fps_input_lag", "power_max_performance", "graphics_presentation", "hags_on",
             "game_mode_on", "timer_resolution_global", "network_throttling_off", "nagle_off",
@@ -25,7 +34,7 @@ pub const PROFILES: &[Profile] = &[
             "explorer_fast", "no_shortcut_suffix", "no_shortcut_arrow", "lockscreen_no_tips",
             "start_no_recommendations", "no_web_search", "explorer_no_ads", "settings_no_suggestions",
             "disable_copilot", "no_start_suggested_apps", "no_welcome_experience", "search_no_bing_highlights",
-            "taskbar_no_widgets", "taskbar_end_task", "taskbar_hide_taskview", "dark_mode", "accent_cyan",
+            "taskbar_no_widgets", "taskbar_end_task", "taskbar_hide_taskview", "dark_mode", "desktop_hide_icons", "wallpaper_full_quality",
         ],
     },
     Profile {

@@ -30,6 +30,8 @@ export interface AppStatus { elevated: boolean; backups: number; restorePointCre
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export interface Settings { checkUpdates: boolean; uiScale: number; overlayCorner: Corner; restorePointCreated: boolean }
 
+export interface PaletteState { color: string | null; taskbar: boolean; borders: boolean; custom: boolean }
+
 export interface CleanCategory { id: string; name: string; description: string; bytes: number; files: number; defaultOn: boolean }
 export interface DriveResult { letter: string; media: string; action: string; ok: boolean }
 export interface BloatApp { id: string; name: string; description: string; installed: boolean }
@@ -70,6 +72,10 @@ export const api = {
   setSettings: (value: Settings) => invoke<void>("set_settings", { value }),
   openDataFolder: () => invoke<void>("open_data_folder"),
   openRepo: () => invoke<void>("open_repo"),
+  paletteCurrent: () => invoke<PaletteState>("palette_current"),
+  paletteApply: (color: string, taskbar: boolean, borders: boolean) =>
+    invoke<void>("palette_apply", { color, taskbar, borders }),
+  paletteReset: () => invoke<boolean>("palette_reset"),
 
   // Monitor y benchmark
   hwSnapshot: () => invoke<Snapshot>("hw_snapshot"),

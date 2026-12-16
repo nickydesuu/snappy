@@ -7,6 +7,7 @@
 //! - `kv`: KeyValues de Source (`"clave"  "valor"`: Apex, CS2...).
 
 use crate::error::{Result, SnappyError};
+use crate::registry;
 use crate::tools;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -82,6 +83,15 @@ fn expand_env(p: &str) -> Option<String> {
         if out.contains(&token) {
             out = out.replace(&token, &std::env::var(var).ok()?);
         }
+    }
+    if out.contains("%DOCUMENTS%") {
+        // «Documentos» puede estar movido (p. ej. a OneDrive): se pregunta a Windows.
+        let docs = registry::read_string(
+            registry::Hive::HKCU,
+            r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+            "Personal",
+        )?;
+        out = out.replace("%DOCUMENTS%", &docs);
     }
     if out.contains("%STEAM%") {
         let s = tools::steam_path()?;

@@ -80,6 +80,28 @@ pub fn kill_onedrive(applied: bool) {
     }
 }
 
+// ═════════════ Ocultar la barra de tareas ═════════════
+
+/// La opción vive en un blob binario: el byte 8 de `StuckRects3\Settings`
+/// vale 0x03 con autoocultar y 0x02 sin él.
+pub const TASKBAR_AUTOHIDE: CustomOps = CustomOps { apply: autohide_apply, revert: || backup::restore(AUTOHIDE_ID).map(|_| ()), detect: autohide_detect };
+const AUTOHIDE_ID: &str = "taskbar_autohide";
+const STUCK: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3";
+
+fn autohide_apply() -> Result<()> {
+    let raw = registry::read_raw(Hive::HKCU, STUCK, "Settings")?
+        .filter(|r| r.bytes.len() > 8)
+        .ok_or_else(|| err("No se encontró la configuración de la barra de tareas"))?;
+    let mut bytes = raw.bytes;
+    bytes[8] = 0x03;
+    let data: &'static [u8] = Box::leak(bytes.into_boxed_slice());
+    apply_sets(AUTOHIDE_ID, &[(Hive::HKCU, STUCK.to_string(), "Settings", Data::Binary(data))])
+}
+
+fn autohide_detect() -> bool {
+    registry::read_raw(Hive::HKCU, STUCK, "Settings").ok().flatten().is_some_and(|r| r.bytes.get(8) == Some(&0x03))
+}
+
 // ═════════════ Modo oscuro programado (Programador de tareas) ═════════════
 
 pub const DARK_SCHEDULE: CustomOps = CustomOps { apply: dark_apply, revert: dark_revert, detect: dark_detect };

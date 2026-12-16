@@ -159,3 +159,30 @@ pub fn bench_history() -> Vec<serde_json::Value> {
 pub fn bench_clear() -> Result<()> {
     bench::clear()
 }
+
+// ───────── Paletas de color ─────────
+
+#[tauri::command]
+pub fn palette_current() -> crate::palette::Current {
+    crate::palette::current()
+}
+
+#[tauri::command]
+pub async fn palette_apply(color: String, taskbar: bool, borders: bool) -> Result<()> {
+    blocking(move || {
+        crate::palette::apply(&color, taskbar, borders)?;
+        system::broadcast_settings_change();
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn palette_reset() -> Result<bool> {
+    blocking(|| {
+        let restored = crate::palette::reset()?;
+        system::broadcast_settings_change();
+        Ok(restored)
+    })
+    .await
+}

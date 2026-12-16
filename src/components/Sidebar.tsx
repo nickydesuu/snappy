@@ -1,29 +1,29 @@
 import { For, Show } from "solid-js";
-import isotype from "../assets/isotype.png";
-import { BLOCK_LABEL, SECTIONS, type Block, type Section } from "../sections";
 import { version } from "../appSettings";
-import { page, setPage, states, tweaks } from "../store";
+import isotype from "../assets/isotype.png";
+import { GROUPS, sectionById, sectionsOf, type Group } from "../sections";
+import { goToGroup, page } from "../store";
+import { phase } from "../updater";
 import { Icon } from "./Icon";
 
-const ORDER: Block[] = ["system", "personalize", "optimize", "gaming", "apps", "tools"];
-/** Secciones fijas al pie de la barra lateral. */
-const FOOTER = ["backups", "settings"];
-
-function NavItem(props: { s: Section }) {
-  const count = () =>
-    props.s.category ? tweaks().filter((t) => t.category === props.s.category && states[t.id]).length : 0;
+function NavItem(props: { g: Group }) {
+  const active = () => sectionById(page()).group === props.g.id;
   return (
-    <button class="nav-item" classList={{ active: page() === props.s.id }} onClick={() => setPage(props.s.id)}>
-      <Icon d={props.s.icon} />
-      <span>{props.s.label}</span>
-      <Show when={count() > 0}>
-        <span class="nav-count">{count()}</span>
-      </Show>
+    <button
+      class={`nav-item block-${props.g.block}`}
+      classList={{ active: active() }}
+      onClick={() => goToGroup(props.g.id, sectionsOf(props.g.id)[0].id)}
+    >
+      <Icon d={props.g.icon} />
+      <span>{props.g.label}</span>
+      <Show when={props.g.id === "settings" && phase() === "available"}><i class="update-dot" /></Show>
     </button>
   );
 }
 
 export function Sidebar() {
+  const main = GROUPS.filter((g) => g.id !== "settings");
+  const settings = GROUPS.find((g) => g.id === "settings")!;
   return (
     <nav class="sidebar" data-tauri-drag-region>
       <div class="brand" data-tauri-drag-region>
@@ -33,24 +33,11 @@ export function Sidebar() {
         </span>
         <Show when={version()}><span class="brand-version">v{version()}</span></Show>
       </div>
-
-      <div class="nav-scroll">
-        <For each={ORDER}>
-          {(block) => (
-            <div class={`nav-group block-${block}`}>
-              <Show when={BLOCK_LABEL[block]}>
-                <div class="nav-label">{BLOCK_LABEL[block]}</div>
-              </Show>
-              <For each={SECTIONS.filter((s) => s.block === block && !FOOTER.includes(s.id))}>
-                {(s) => <NavItem s={s} />}
-              </For>
-            </div>
-          )}
-        </For>
+      <div class="nav-main">
+        <For each={main}>{(g) => <NavItem g={g} />}</For>
       </div>
-
-      <div class="nav-group block-system nav-bottom">
-        <For each={SECTIONS.filter((s) => FOOTER.includes(s.id))}>{(s) => <NavItem s={s} />}</For>
+      <div class="nav-bottom">
+        <NavItem g={settings} />
       </div>
     </nav>
   );

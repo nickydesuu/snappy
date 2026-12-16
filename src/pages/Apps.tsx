@@ -1,6 +1,6 @@
 import { createSignal, For } from "solid-js";
 import { api } from "../api";
-import { CategoryPage } from "./Pages";
+import { PackPage } from "../components/Packs";
 import { fmtBytes } from "./Tools";
 import { sectionById } from "../sections";
 import { toast } from "../store";
@@ -48,7 +48,7 @@ export function VivaldiPage() {
           <RunButton label="Limpiar caché de Vivaldi" run={() => clean("vivaldi", "Vivaldi")} />
         </div>
       </div>
-      <CategoryPage section={sectionById("vivaldi")} />
+      <PackPage section={sectionById("vivaldi")} />
       <Checklist
         title="Ajustes recomendados dentro de Vivaldi"
         note="Estos solo se pueden cambiar con seguridad desde la configuración de Vivaldi (Ctrl+F12):"
@@ -82,7 +82,7 @@ export function SteamPage() {
           </div>
         </div>
       </div>
-      <CategoryPage section={sectionById("steam")} />
+      <PackPage section={sectionById("steam")} />
       <Checklist
         title="Ajustes recomendados dentro de Steam"
         note="Steam no guarda estos ajustes en un sitio documentado, así que Snappy no los toca a ciegas. Cámbialos en Steam → Configuración:"

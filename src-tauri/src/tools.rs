@@ -59,6 +59,11 @@ fn category_paths(id: &str) -> Vec<(PathBuf, Option<&'static str>)> {
                 v
             })
             .unwrap_or_default(),
+        "steam_orphans" => steam_path().map(|s| steam_orphans(&s)).unwrap_or_default(),
+        "vivaldi_gpu" => ["Default\\GPUCache", "GrShaderCache", "ShaderCache", "GraphiteDawnCache"]
+            .iter()
+            .map(|d| (local.join(r"Vivaldi\User Data").join(d), None))
+            .collect(),
         "vivaldi" => vec![
             (local.join(r"Vivaldi\User Data\Default\Cache"), None),
             (local.join(r"Vivaldi\User Data\Default\Code Cache"), None),
@@ -84,6 +89,8 @@ const CATEGORIES: &[(&str, &str, &str, bool)] = &[
     ("error_reports", "Informes de errores", "Informes de Windows Error Reporting ya enviados o en cola.", true),
     ("discord", "Caché de Discord", "Imágenes y vídeos cacheados. Cierra Discord antes.", true),
     ("steam", "Limpieza de Steam", "Caché web, logs, volcados, redistribuibles sobrantes (_CommonRedist) y descargas a medias.", true),
+    ("steam_orphans", "Restos de juegos de Steam desinstalados", "Cachés de shaders y mods de Workshop de juegos que ya no tienes instalados.", true),
+    ("vivaldi_gpu", "Caché de GPU de Vivaldi", "Shaders y caché gráfica. Arregla parpadeos o gráficos rotos; se regenera sola. Cierra Vivaldi antes.", false),
     ("vivaldi", "Caché de Vivaldi", "Caché web, de código y de Service Workers. Cierra Vivaldi antes. No borra historial ni contraseñas.", false),
     ("browser_cache", "Caché de navegadores", "Chrome, Edge, Brave y Vivaldi (perfil principal). No borra contraseñas ni historial.", false),
 ];
@@ -152,7 +159,8 @@ pub fn clean_run(ids: &[String]) -> u64 {
                 }
             }
             if px.is_none() {
-                remove_empty_dirs(&dir, true);
+                // Los restos de juegos desinstalados se borran enteros; el resto conserva su carpeta raíz.
+                remove_empty_dirs(&dir, id != "steam_orphans");
             }
         }
     }
@@ -203,6 +211,34 @@ pub fn steam_libraries(steam: &Path) -> Vec<PathBuf> {
         }
     }
     libs
+}
+
+/// Carpetas de shaders y de Workshop cuyo juego ya no está instalado
+/// (Steam no las borra al desinstalar).
+fn steam_orphans(steam: &Path) -> Vec<(PathBuf, Option<&'static str>)> {
+    let libs = steam_libraries(steam);
+    let installed: std::collections::HashSet<String> = libs
+        .iter()
+        .filter_map(|l| fs::read_dir(l.join("steamapps")).ok())
+        .flat_map(|rd| rd.flatten())
+        .filter_map(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.strip_prefix("appmanifest_")?.strip_suffix(".acf").map(String::from)
+        })
+        .collect();
+    let mut out = Vec::new();
+    for lib in &libs {
+        for sub in [r"steamapps\shadercache", r"steamapps\workshop\content"] {
+            let Ok(rd) = fs::read_dir(lib.join(sub)) else { continue };
+            for e in rd.flatten() {
+                let id = e.file_name().to_string_lossy().into_owned();
+                if id.chars().all(|c| c.is_ascii_digit()) && !installed.contains(&id) {
+                    out.push((e.path(), None));
+                }
+            }
+        }
+    }
+    out
 }
 
 // ═════════════ Discos, sistema y Defender ═════════════

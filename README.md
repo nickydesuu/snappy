@@ -23,24 +23,24 @@
 - **Aplica y olvídate.** Todo lo que cambia Snappy queda guardado en Windows (Registro, servicios, planes de energía, archivos de configuración). Cierras la app y el PC sigue optimizado: **cero procesos en segundo plano**.
 - **Ligera de verdad.** Rust + Tauri 2 con el WebView2 del propio Windows: instalador de **~2 MB**, sin Electron ni Chromium embebido.
 - **Todo es reversible.** Antes de tocar nada guarda el valor original de cada ajuste en `%APPDATA%\Snappy\backups`, crea un punto de restauración la primera vez y cualquier cambio se deshace con un clic.
-- **Transparente.** Cada tweak explica qué hace, su nivel de riesgo y si necesita reiniciar. Si algo no aplica a tu hardware (p. ej. NVIDIA sin GPU NVIDIA), aparece desactivado con el motivo.
+- **Sencilla, pero potente.** Eliges un **modo** (Performance, Smooth, Escritorio limpio o Equilibrado) o activas **packs** visuales de un clic. Los más de 100 ajustes individuales siguen ahí, plegados, para quien quiera afinar.
 
 ## Características
 
 | | |
 |---|---|
-| 🎨 **Personalización** | Barra de tareas, menú contextual clásico, Explorador, accesos directos sin flecha, pantalla de bloqueo, modo oscuro programado, colores de acento, efectos visuales y limpieza de anuncios, Copilot, Widgets y Bing. |
+| ⚡ **Modos** | *Performance*, *Smooth*, *Escritorio limpio* y *Equilibrado*, desde la barra de título o su página, aplicados paso a paso a la vista. *Windows original* lo deshace todo. |
+| 🎨 **Personalización** | **Paletas de color** con vista previa (acento, Inicio, barra de tareas y bordes de todas las ventanas), barra de tareas minimal o invisible, menú contextual clásico, escritorio zen sin iconos, fondo sin compresión, modo oscuro programado y fuera anuncios, Copilot, Widgets y Bing. |
 | ⚡ **FPS y latencia** | Planificador multimedia (MMCSS), plan *Máximo rendimiento* sin Core Parking, interrupciones MSI, modelo Flip, HAGS, temporizador global, perfiles para NVIDIA, AMD e Intel. |
 | 🌐 **Red** | Nagle desactivado, sin Network Throttling, adaptador en baja latencia (EEE, moderación de interrupciones, LSO) y selector de DNS con test de latencia real. |
 | 🧹 **Sistema y privacidad** | Servicios innecesarios, SysMain, compresión de memoria, NTFS, hibernación, navegadores sin procesos en segundo plano, OneDrive, telemetría, ID de publicidad e historial de actividad. |
-| 🎮 **Juegos** | Perfiles editables para **Fortnite, Valorant, Apex Legends y CS2** (FPS, modo de renderizado, resoluciones estiradas, efectos competitivos) con copia de seguridad, prioridad alta automática y Game Bar fuera. |
+| 🎮 **Juegos** | Perfiles editables para **Fortnite, Valorant, Apex Legends, CS2 y Rocket League** (FPS, modo de renderizado, resoluciones estiradas, efectos competitivos) con copia de seguridad, prioridad alta automática y Game Bar fuera. |
 | 📊 **Snappy Benchmark** | Prueba de CPU (1 núcleo y multihilo) y de GPU sin límite de VSync: FPS medios, 1 % y 0,1 % lows, % de tirones y gráfica de frametimes, con historial para comparar antes/después. |
 | 🖥️ **Monitor · Alt+H** | CPU, frecuencia, GPU, VRAM, RAM y temperatura en vivo con detección de *thermal throttling* y cuellos de botella, más un overlay en juego que deja pasar los clics. |
 | 🧰 **Mantenimiento** | Limpiador de basura y cachés (Windows Update, miniaturas, fuentes, Discord, Steam, navegadores), TRIM/desfragmentación, SFC + DISM, reparación de Defender, asistente de drivers y desinstalador de bloatware seguro. |
-| 🧩 **Apps** | Apartados dedicados para **Vivaldi** (memoria, procesos, flags, interfaz) y **Steam** (arranque, prioridad del web helper, limpieza). |
-| 🔁 **Perfiles de 1 clic** | *Competitivo*, *Escritorio limpio*, *Equilibrado* y *Restaurar todo*. |
+| 🧩 **Apps** | **Vivaldi** (hibernación de pestañas, procesos, flags, scroll suave, interfaz y caché de GPU) y **Steam** (arranque silencioso, prioridad baja del web helper y limpieza de restos de juegos desinstalados). |
 
-Con **95 tweaks**, buscador global (`Ctrl+K`), escala automática según tu pantalla (`Ctrl +` / `Ctrl −`) y actualizaciones automáticas firmadas desde *Ajustes* (`Ctrl+,`).
+Con **103 tweaks**, buscador global (`Ctrl+K`), escala automática según tu pantalla (`Ctrl +` / `Ctrl −`) y actualizaciones automáticas firmadas desde *Ajustes* (`Ctrl+,`).
 
 ## Cómo funciona
 

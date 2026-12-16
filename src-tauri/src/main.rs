@@ -9,6 +9,7 @@ mod games;
 mod layout;
 mod monitor;
 mod nvapi;
+mod palette;
 mod profiles;
 mod registry;
 mod settings;
@@ -87,6 +88,9 @@ fn main() {
             app::bench_save,
             app::bench_history,
             app::bench_clear,
+            app::palette_current,
+            app::palette_apply,
+            app::palette_reset,
             tool_cmds::clean_scan,
             tool_cmds::clean_run,
             tool_cmds::optimize_drives,

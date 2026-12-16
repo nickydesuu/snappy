@@ -3,6 +3,7 @@
 import { createSignal } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import { api, type AppStatus, type SystemInfo, type TweakInfo } from "./api";
+import { sectionById } from "./sections";
 
 const CACHE_KEY = "snappy.cache.v1";
 
@@ -87,6 +88,32 @@ export async function toggleTweak(t: TweakInfo) {
   }
 }
 
+/**
+ * Aplica (`on`) o quita varios tweaks seguidos. Se salta los que no aplican
+ * a tu hardware o ya están como se pide. Devuelve los nombres que fallaron.
+ */
+export async function setMany(ids: string[], on: boolean): Promise<string[]> {
+  const failed: string[] = [];
+  for (const id of ids) {
+    const t = tweaks().find((x) => x.id === id);
+    if (!t || !t.available || !!states[id] === on || busy[id]) continue;
+    setBusy(id, true);
+    try {
+      const r = await api.setTweak(id, on);
+      setStates(id, r.enabled);
+      if (r.restartExplorer) setNeedsExplorer(true);
+      if (r.restartPc) setNeedsReboot(true);
+    } catch {
+      failed.push(t.name);
+    } finally {
+      setBusy(id, false);
+    }
+  }
+  saveCache();
+  api.appStatus().then(setStatus).catch(() => {});
+  return failed;
+}
+
 export async function restartExplorer() {
   try {
     await api.restartExplorer();
@@ -108,8 +135,17 @@ export async function revertAll() {
   }
 }
 
+/** Última pestaña visitada de cada grupo de la barra lateral. */
+const lastInGroup: Record<string, string> = {};
+
+export function goToGroup(group: string, first: string) {
+  setPage(lastInGroup[group] ?? first);
+}
+
 export function goTo(sectionId: string, tweakId?: string) {
   setPage(sectionId);
+  const s = sectionById(sectionId);
+  lastInGroup[s.group] = s.id;
   if (tweakId) {
     setHighlight(tweakId);
     setTimeout(() => setHighlight(null), 1400);

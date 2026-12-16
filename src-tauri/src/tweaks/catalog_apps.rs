@@ -43,6 +43,18 @@ pub static TWEAKS: &[Tweak] = &[
     tw("vivaldi_flags", Vivaldi, "Flags de rendimiento",
         "Activa en vivaldi://flags la rasterización por GPU, zero-copy y las descargas en paralelo. Cierra Vivaldi antes de aplicar.",
         Custom(VIVALDI_FLAGS)),
+    tw("vivaldi_smooth_scroll", Vivaldi, "Desplazamiento suave",
+        "Fuerza el scroll suave de Chromium: las páginas se deslizan con fluidez en vez de a saltos. Cierra Vivaldi antes de aplicar.",
+        Custom(VIVALDI_SMOOTH)),
+    tw("vivaldi_no_spellcheck", Vivaldi, "Sin corrector ortográfico",
+        "Apaga el servicio de corrección mientras escribes: menos RAM y CPU en cada pestaña con formularios.",
+        Registry(&[dw(Hive::HKLM, VIV, "SpellcheckEnabled", 0)])),
+    tw("vivaldi_no_shopping", Vivaldi, "Sin funciones de compras ni promociones",
+        "Desactiva las pestañas promocionales y las sugerencias de compras de Chromium.",
+        Registry(&[dw(Hive::HKLM, VIV, "PromotionalTabsEnabled", 0), dw(Hive::HKLM, VIV, "ShoppingListEnabled", 0)])),
+    Tweak { risk: RISKY, ..tw("vivaldi_force_gpu", Vivaldi, "Forzar aceleración por GPU",
+        "Usa la GPU aunque Chromium tenga tu gráfica en su lista negra: más fluidez en vídeos y scroll. Si ves fallos gráficos, desactívalo. Cierra Vivaldi antes de aplicar.",
+        Custom(VIVALDI_GPU)) },
 
     // ═════════════ Steam ═════════════
     tw("steam_no_autostart", Steam, "Steam no arranca con Windows",
@@ -158,8 +170,34 @@ const VIVALDI_UI: CustomOps = CustomOps {
     },
 };
 
-const FLAGS_ID: &str = "vivaldi_flags";
-const FLAGS: &[&str] = &["enable-gpu-rasterization@1", "enable-zero-copy@1", "enable-parallel-downloading@1"];
+// ───────── Vivaldi: flags (vivaldi://flags, guardados en `Local State`) ─────────
+
+const PERF_FLAGS: &[&str] = &["enable-gpu-rasterization@1", "enable-zero-copy@1", "enable-parallel-downloading@1"];
+const SMOOTH_FLAGS: &[&str] = &["smooth-scrolling@1"];
+const GPU_FLAGS: &[&str] = &["ignore-gpu-blocklist@1"];
+
+const VIVALDI_FLAGS: CustomOps = CustomOps {
+    apply: || flags_apply("vivaldi_flags", PERF_FLAGS),
+    revert: || flags_revert("vivaldi_flags"),
+    detect: || flags_detect(PERF_FLAGS),
+};
+const VIVALDI_SMOOTH: CustomOps = CustomOps {
+    apply: || flags_apply("vivaldi_smooth_scroll", SMOOTH_FLAGS),
+    revert: || flags_revert("vivaldi_smooth_scroll"),
+    detect: || flags_detect(SMOOTH_FLAGS),
+};
+const VIVALDI_GPU: CustomOps = CustomOps {
+    apply: || flags_apply("vivaldi_force_gpu", GPU_FLAGS),
+    revert: || flags_revert("vivaldi_force_gpu"),
+    detect: || flags_detect(GPU_FLAGS),
+};
+
+/// Lo que hay que deshacer: flags que añadimos y variantes que quitamos.
+#[derive(serde::Serialize, serde::Deserialize, Default)]
+struct FlagsState {
+    added: Vec<String>,
+    removed: Vec<String>,
+}
 
 fn local_state() -> PathBuf {
     vivaldi_dir().join("Local State")
@@ -172,47 +210,58 @@ fn flags_of(j: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-const VIVALDI_FLAGS: CustomOps = CustomOps {
-    apply: || {
-        ensure_closed()?;
+const LABS: &str = "browser.enabled_labs_experiments";
+
+fn flags_apply(id: &str, flags: &[&str]) -> Result<()> {
+    ensure_closed()?;
+    let p = local_state();
+    let mut j = read_json(&p)?;
+    let mut list = flags_of(&j);
+    let mut st = FlagsState::default();
+    for f in flags {
+        // Otra variante del mismo flag (p. ej. @2 = desactivado) se quita y se recuerda.
+        let name = f.split('@').next().unwrap_or(f);
+        list.retain(|x| {
+            let other = x.split('@').next() == Some(name) && x != f;
+            if other {
+                st.removed.push(x.clone());
+            }
+            !other
+        });
+        if !list.iter().any(|x| x == f) {
+            list.push(f.to_string());
+            st.added.push(f.to_string());
+        }
+    }
+    if !backup::has_state(id) {
+        backup::save_state(id, &st)?;
+    }
+    set_path(&mut j, LABS, Some(Value::from(list)));
+    write_json(&p, &j)
+}
+
+fn flags_revert(id: &str) -> Result<()> {
+    ensure_closed()?;
+    if let Some(st) = backup::load_state::<FlagsState>(id) {
         let p = local_state();
         let mut j = read_json(&p)?;
-        let mut list = flags_of(&j);
-        let mut added = Vec::new();
-        for f in FLAGS {
-            // Quitamos otra variante del mismo flag (p. ej. @2 = desactivado) antes de añadir la nuestra.
-            let name = f.split('@').next().unwrap_or(f);
-            list.retain(|x| x.split('@').next() != Some(name) || x == f);
-            if !list.iter().any(|x| x == f) {
-                list.push(f.to_string());
-                added.push(f.to_string());
-            }
-        }
-        backup::save_state(FLAGS_ID, &added)?;
-        set_path(&mut j, "browser.enabled_labs_experiments", Some(Value::from(list)));
-        write_json(&p, &j)
-    },
-    revert: || {
-        ensure_closed()?;
-        if let Some(added) = backup::load_state::<Vec<String>>(FLAGS_ID) {
-            let p = local_state();
-            let mut j = read_json(&p)?;
-            let list: Vec<String> = flags_of(&j).into_iter().filter(|f| !added.contains(f)).collect();
-            set_path(&mut j, "browser.enabled_labs_experiments", Some(Value::from(list)));
-            write_json(&p, &j)?;
-        }
-        backup::clear_state(FLAGS_ID);
-        Ok(())
-    },
-    detect: || {
-        read_json(&local_state())
-            .map(|j| {
-                let l = flags_of(&j);
-                FLAGS.iter().all(|f| l.iter().any(|x| x == f))
-            })
-            .unwrap_or(false)
-    },
-};
+        let mut list: Vec<String> = flags_of(&j).into_iter().filter(|f| !st.added.contains(f)).collect();
+        list.extend(st.removed);
+        set_path(&mut j, LABS, Some(Value::from(list)));
+        write_json(&p, &j)?;
+    }
+    backup::clear_state(id);
+    Ok(())
+}
+
+fn flags_detect(flags: &[&str]) -> bool {
+    read_json(&local_state())
+        .map(|j| {
+            let l = flags_of(&j);
+            flags.iter().all(|f| l.iter().any(|x| x == f))
+        })
+        .unwrap_or(false)
+}
 
 // ───────── Steam ─────────
 
