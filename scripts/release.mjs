@@ -31,7 +31,7 @@ edit("src-tauri/Cargo.lock", (s) =>
 
 git("add", "package.json", "src-tauri/tauri.conf.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock");
 git("commit", "-m", `release: v${version}`);
-git("tag", `v${version}`);
+git("tag", "-a", `v${version}`, "-m", `Snappy v${version}`); // anotada: --follow-tags solo sube estas
 git("push", "--follow-tags");
 
 console.log(`\nv${version} subida. La Release aparecerá en GitHub en unos minutos.`);
