@@ -1,0 +1,45 @@
+name: Release
+
+# Se lanza al subir una etiqueta de versión (v0.2.0, v1.0.0...).
+# Compila el instalador, lo firma y publica la Release con el
+# `latest.json` que usa el actualizador de la app.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Snappy ${{ github.ref_name }}
+          releaseBody: |
+            Descarga **Snappy_*_x64-setup.exe** e instálalo.
+            Si ya tienes Snappy, la app te avisará y se actualizará sola desde *Ajustes*.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

@@ -1,0 +1,256 @@
+[
+  {
+    "id": "fortnite",
+    "name": "Fortnite",
+    "format": "ini",
+    "config": ["%LOCALAPPDATA%\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"],
+    "options": [
+      {
+        "id": "render",
+        "label": "Modo de renderizado",
+        "description": "Modo Rendimiento = máximo FPS con gráficos simplificados (el que usan los pros).",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "performance", "label": "Rendimiento", "writes": [["D3DRHIPreference", "PreferredRHI", "dx11"], ["D3DRHIPreference", "PreferredFeatureLevel", "es31"]] },
+          { "id": "dx12", "label": "DirectX 12", "writes": [["D3DRHIPreference", "PreferredRHI", "dx12"], ["D3DRHIPreference", "PreferredFeatureLevel", "sm6"]] },
+          { "id": "dx11", "label": "DirectX 11", "writes": [["D3DRHIPreference", "PreferredRHI", "dx11"], ["D3DRHIPreference", "PreferredFeatureLevel", "sm5"]] }
+        ]
+      },
+      {
+        "id": "fps",
+        "label": "Límite de FPS",
+        "description": "Ponlo en la frecuencia de tu monitor o un poco por encima.",
+        "template": [["/Script/FortniteGame.FortGameUserSettings", "FrameRateLimit", "{fps}"]],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "60", "label": "60", "vars": { "fps": "60.000000" } },
+          { "id": "144", "label": "144", "vars": { "fps": "144.000000" } },
+          { "id": "165", "label": "165", "vars": { "fps": "165.000000" } },
+          { "id": "240", "label": "240", "vars": { "fps": "240.000000" } },
+          { "id": "360", "label": "360", "vars": { "fps": "360.000000" } },
+          { "id": "unlimited", "label": "Ilimitado", "vars": { "fps": "0.000000" } }
+        ]
+      },
+      {
+        "id": "visuals",
+        "label": "Efectos",
+        "description": "Competitivo: sin desenfoque de movimiento, sin hierba, sin ray tracing y sombras/efectos al mínimo para ver mejor a los rivales.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "competitive", "label": "Competitivo", "writes": [
+            ["/Script/FortniteGame.FortGameUserSettings", "bMotionBlur", "False"],
+            ["/Script/FortniteGame.FortGameUserSettings", "bShowGrass", "False"],
+            ["/Script/FortniteGame.FortGameUserSettings", "bRayTracing", "False"],
+            ["ScalabilityGroups", "sg.ShadowQuality", "0"],
+            ["ScalabilityGroups", "sg.PostProcessQuality", "0"],
+            ["ScalabilityGroups", "sg.EffectsQuality", "0"],
+            ["ScalabilityGroups", "sg.FoliageQuality", "0"],
+            ["ScalabilityGroups", "sg.GlobalIlluminationQuality", "0"],
+            ["ScalabilityGroups", "sg.ReflectionQuality", "0"]
+          ] }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["/Script/FortniteGame.FortGameUserSettings", "bUseVSync", "False"]] }
+        ]
+      },
+      {
+        "id": "resolution",
+        "label": "Resolución (estirada)",
+        "description": "Resoluciones 4:3 / estiradas: los modelos se ven más anchos. Fuerza pantalla completa.",
+        "template": [
+          ["/Script/FortniteGame.FortGameUserSettings", "ResolutionSizeX", "{w}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "ResolutionSizeY", "{h}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "LastUserConfirmedResolutionSizeX", "{w}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "LastUserConfirmedResolutionSizeY", "{h}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "DesiredScreenWidth", "{w}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "DesiredScreenHeight", "{h}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "LastUserConfirmedDesiredScreenWidth", "{w}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "LastUserConfirmedDesiredScreenHeight", "{h}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "bShouldLetterbox", "False"],
+          ["/Script/FortniteGame.FortGameUserSettings", "bLastConfirmedShouldLetterbox", "False"],
+          ["/Script/FortniteGame.FortGameUserSettings", "FullscreenMode", "0"],
+          ["/Script/FortniteGame.FortGameUserSettings", "LastConfirmedFullscreenMode", "0"],
+          ["/Script/FortniteGame.FortGameUserSettings", "PreferredFullscreenMode", "0"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Nativa" },
+          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
+          { "id": "1750x1080", "label": "1750×1080", "vars": { "w": "1750", "h": "1080" } },
+          { "id": "1680x1050", "label": "1680×1050", "vars": { "w": "1680", "h": "1050" } },
+          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } },
+          { "id": "1280x960", "label": "1280×960", "vars": { "w": "1280", "h": "960" } }
+        ]
+      }
+    ],
+    "presets": {
+      "Competitivo": { "render": "performance", "fps": "240", "visuals": "competitive", "vsync": "off" },
+      "Equilibrado": { "render": "dx12", "fps": "144", "visuals": "competitive", "vsync": "off" }
+    }
+  },
+  {
+    "id": "valorant",
+    "name": "Valorant",
+    "format": "ini",
+    "config": ["%LOCALAPPDATA%\\VALORANT\\Saved\\Config\\*\\Windows\\GameUserSettings.ini"],
+    "options": [
+      {
+        "id": "quality",
+        "label": "Calidad gráfica",
+        "description": "Todo al mínimo: más FPS y frametimes estables.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "low", "label": "Competitivo", "writes": [
+            ["ScalabilityGroups", "sg.ResolutionQuality", "100.000000"],
+            ["ScalabilityGroups", "sg.ViewDistanceQuality", "0"],
+            ["ScalabilityGroups", "sg.AntiAliasingQuality", "0"],
+            ["ScalabilityGroups", "sg.ShadowQuality", "0"],
+            ["ScalabilityGroups", "sg.PostProcessQuality", "0"],
+            ["ScalabilityGroups", "sg.TextureQuality", "0"],
+            ["ScalabilityGroups", "sg.EffectsQuality", "0"],
+            ["ScalabilityGroups", "sg.FoliageQuality", "0"],
+            ["ScalabilityGroups", "sg.ShadingQuality", "0"]
+          ] }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["/Script/ShooterGame.ShooterGameUserSettings", "bUseVSync", "False"]] }
+        ]
+      },
+      {
+        "id": "fullscreen",
+        "label": "Modo de pantalla",
+        "description": "Pantalla completa exclusiva: menos latencia que ventana sin bordes.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "fullscreen", "label": "Pantalla completa", "writes": [
+            ["/Script/ShooterGame.ShooterGameUserSettings", "FullscreenMode", "0"],
+            ["/Script/ShooterGame.ShooterGameUserSettings", "LastConfirmedFullscreenMode", "0"],
+            ["/Script/ShooterGame.ShooterGameUserSettings", "PreferredFullscreenMode", "0"]
+          ] }
+        ]
+      }
+    ],
+    "presets": { "Competitivo": { "quality": "low", "vsync": "off", "fullscreen": "fullscreen" } }
+  },
+  {
+    "id": "apex",
+    "name": "Apex Legends",
+    "format": "kv",
+    "config": ["%USERPROFILE%\\Saved Games\\Respawn\\Apex\\local\\videoconfig.txt"],
+    "options": [
+      {
+        "id": "shadows",
+        "label": "Sombras",
+        "description": "Sin sombras dinámicas: el mayor salto de FPS en Apex.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivadas", "writes": [
+            ["", "setting.csm_enabled", "0"],
+            ["", "setting.shadow_enable", "0"],
+            ["", "setting.shadow_depth_dimen_min", "0"],
+            ["", "setting.shadow_depth_upres_factor_max", "0"],
+            ["", "setting.shadow_maxdynamic", "0"]
+          ] }
+        ]
+      },
+      {
+        "id": "effects",
+        "label": "Efectos",
+        "description": "Sin oclusión ambiental, luz volumétrica ni antialiasing; partículas a baja resolución.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "low", "label": "Competitivo", "writes": [
+            ["", "setting.ssao_enabled", "0"],
+            ["", "setting.volumetric_lighting", "0"],
+            ["", "setting.particle_cpu_level", "0"],
+            ["", "setting.r_particle_low_res_enable", "1"],
+            ["", "setting.mat_antialias_mode", "0"]
+          ] }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["", "setting.mat_vsync_mode", "0"]] }
+        ]
+      },
+      {
+        "id": "resolution",
+        "label": "Resolución",
+        "description": "Resoluciones estiradas en pantalla completa.",
+        "template": [["", "setting.defaultres", "{w}"], ["", "setting.defaultresheight", "{h}"], ["", "setting.fullscreen", "1"], ["", "setting.nowindowborder", "0"]],
+        "choices": [
+          { "id": "keep", "label": "Nativa" },
+          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
+          { "id": "1680x1050", "label": "1680×1050", "vars": { "w": "1680", "h": "1050" } },
+          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } }
+        ]
+      }
+    ],
+    "presets": { "Competitivo": { "shadows": "off", "effects": "low", "vsync": "off" } }
+  },
+  {
+    "id": "cs2",
+    "name": "Counter-Strike 2",
+    "format": "kv",
+    "config": ["%STEAM%\\userdata\\*\\730\\local\\cfg\\cs2_video.txt"],
+    "options": [
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["", "setting.mat_vsync", "0"]] }
+        ]
+      },
+      {
+        "id": "reflex",
+        "label": "NVIDIA Reflex",
+        "description": "Baja latencia de NVIDIA (en otras GPUs no hace nada).",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "on", "label": "Activado", "writes": [["", "setting.r_low_latency", "1"]] },
+          { "id": "boost", "label": "Activado + Boost", "writes": [["", "setting.r_low_latency", "2"]] }
+        ]
+      },
+      {
+        "id": "fullscreen",
+        "label": "Modo de pantalla",
+        "description": "Pantalla completa exclusiva.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "fullscreen", "label": "Pantalla completa", "writes": [["", "setting.fullscreen", "1"], ["", "setting.coop_fullscreen", "0"], ["", "setting.nowindowborder", "0"]] }
+        ]
+      },
+      {
+        "id": "resolution",
+        "label": "Resolución",
+        "description": "Resoluciones 4:3 estiradas típicas de CS.",
+        "template": [["", "setting.defaultres", "{w}"], ["", "setting.defaultresheight", "{h}"]],
+        "choices": [
+          { "id": "keep", "label": "Nativa" },
+          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
+          { "id": "1280x960", "label": "1280×960", "vars": { "w": "1280", "h": "960" } },
+          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } },
+          { "id": "1024x768", "label": "1024×768", "vars": { "w": "1024", "h": "768" } }
+        ]
+      }
+    ],
+    "presets": { "Competitivo": { "vsync": "off", "reflex": "on", "fullscreen": "fullscreen" } }
+  }
+]
