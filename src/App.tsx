@@ -7,13 +7,16 @@ import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
 import { SteamPage, VivaldiPage } from "./pages/Apps";
 import { BenchmarkPage } from "./pages/Bench";
-import { GameProfiles, ProfilesPage } from "./pages/Games";
+import { GameProfiles } from "./pages/Games";
+import { ProfilesPage } from "./pages/Profiles";
 import { MonitorPage, Overlay } from "./pages/Monitor";
 import { BackupsPage, CategoryPage, HomePage, PageHeader } from "./pages/Pages";
 import { SettingsPage } from "./pages/Settings";
 import { DebloatPage, DnsCard, MaintenancePage } from "./pages/Tools";
 import { sectionById } from "./sections";
-import { page, paletteOpen, refreshAll, setPaletteOpen, setStatus, toast } from "./store";
+import { goTo, page, paletteOpen, refreshAll, setPaletteOpen, setStatus, toast } from "./store";
+import { loadSettings, stepScale } from "./appSettings";
+import { Splash } from "./components/Splash";
 import { checkForUpdates } from "./updater";
 
 export default function App() {
@@ -29,9 +32,19 @@ function MainApp() {
   const section = () => sectionById(page());
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.ctrlKey && e.key.toLowerCase() === "k") {
+    if (!e.ctrlKey) return;
+    const actions: Record<string, () => unknown> = {
+      k: () => setPaletteOpen((o) => !o),
+      ",": () => goTo("settings"),
+      "+": () => stepScale(1),
+      "=": () => stepScale(1),
+      "-": () => stepScale(-1),
+      "0": () => stepScale(0),
+    };
+    const action = actions[e.key.toLowerCase()];
+    if (action) {
       e.preventDefault();
-      setPaletteOpen((o) => !o);
+      action();
     }
   };
 
@@ -39,7 +52,7 @@ function MainApp() {
     window.addEventListener("keydown", onKey);
     // Sin pantalla de carga: se pinta con la caché y esto refresca detrás.
     refreshAll();
-    api.getSettings().then((s) => {
+    loadSettings().then((s) => {
       if (s.checkUpdates) checkForUpdates();
     });
     api
@@ -93,6 +106,7 @@ function MainApp() {
         <CommandPalette />
       </Show>
       <Toasts />
+      <Splash />
     </div>
   );
 }

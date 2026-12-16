@@ -1,4 +1,5 @@
 import type { Category } from "./api";
+import { ICONS } from "./components/Icon";
 
 export type Block = "personalize" | "optimize" | "gaming" | "apps" | "tools" | "system";
 
@@ -15,7 +16,7 @@ export interface Section {
 export const SECTIONS: Section[] = [
   { id: "home", label: "Inicio", subtitle: "Estado de tu PC y de Snappy", block: "system",
     icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { id: "profiles", label: "Perfiles de 1 clic", subtitle: "Aplica un conjunto de tweaks de golpe", block: "system",
+  { id: "profiles", label: "Perfiles de 1 clic", subtitle: "Elige un perfil y Snappy aplica todo lo que necesitas, paso a paso", block: "system",
     icon: "M5 4h14v16l-7-4-7 4z" },
 
   { id: "taskbar", label: "Barra de tareas", subtitle: "Alineación, botones, transparencia y opciones ocultas", block: "personalize", category: "taskbar",
@@ -60,7 +61,7 @@ export const SECTIONS: Section[] = [
   { id: "backups", label: "Copias y restaurar", subtitle: "Punto de restauración y deshacer cambios", block: "system",
     icon: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2" },
   { id: "settings", label: "Ajustes", subtitle: "Actualizaciones, overlay y acerca de Snappy", block: "system",
-    icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
+    icon: ICONS.gear },
 ];
 
 export const BLOCK_LABEL: Record<Block, string> = {

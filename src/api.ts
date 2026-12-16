@@ -28,7 +28,7 @@ export interface SystemInfo {
 export interface AppStatus { elevated: boolean; backups: number; restorePointCreated: boolean }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
-export interface Settings { checkUpdates: boolean; overlayCorner: Corner; restorePointCreated: boolean }
+export interface Settings { checkUpdates: boolean; uiScale: number; overlayCorner: Corner; restorePointCreated: boolean }
 
 export interface CleanCategory { id: string; name: string; description: string; bytes: number; files: number; defaultOn: boolean }
 export interface DriveResult { letter: string; media: string; action: string; ok: boolean }
@@ -52,17 +52,13 @@ export interface Snapshot {
   ramUsedGb: number; ramTotalGb: number; tempC: number | null; throttling: boolean;
 }
 
-export interface ProfileResult {
-  applied: string[]; skipped: string[]; failed: [string, string][]; restartExplorer: boolean; restartPc: boolean;
-}
-
 export const api = {
   // Tweaks y perfiles
   listTweaks: () => invoke<TweakInfo[]>("list_tweaks"),
   getStates: () => invoke<Record<string, boolean>>("get_states"),
   setTweak: (id: string, enabled: boolean) => invoke<SetResult>("set_tweak", { id, enabled }),
   revertAll: () => invoke<number>("revert_all"),
-  applyProfile: (id: string) => invoke<ProfileResult>("apply_profile", { id }),
+  listProfiles: () => invoke<Record<string, string[]>>("list_profiles"),
   restartExplorer: () => invoke<void>("restart_explorer"),
 
   // App

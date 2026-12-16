@@ -1,8 +1,5 @@
-//! Perfiles de 1 clic: listas de tweaks que se aplican de golpe.
-//! Los que no aplican a tu hardware (p. ej. NVIDIA sin GPU NVIDIA) se saltan.
-
-use crate::tweaks;
-use serde::Serialize;
+//! Perfiles de 1 clic: qué tweaks forman cada perfil.
+//! La interfaz los aplica uno a uno (y se salta los que no aplican a tu hardware).
 
 pub struct Profile {
     pub id: &'static str,
@@ -41,40 +38,6 @@ pub const PROFILES: &[Profile] = &[
         ],
     },
 ];
-
-#[derive(Serialize, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct ProfileResult {
-    pub applied: Vec<String>,
-    pub skipped: Vec<String>,
-    pub failed: Vec<(String, String)>,
-    pub restart_explorer: bool,
-    pub restart_pc: bool,
-}
-
-pub fn apply(id: &str) -> ProfileResult {
-    let mut r = ProfileResult::default();
-    let Some(p) = PROFILES.iter().find(|p| p.id == id) else { return r };
-    for tid in p.tweaks {
-        let Ok(t) = tweaks::find(tid) else { continue };
-        if !t.availability().0 {
-            r.skipped.push(t.name.to_string());
-            continue;
-        }
-        if t.is_applied() {
-            continue;
-        }
-        match t.apply() {
-            Ok(()) => {
-                r.applied.push(t.name.to_string());
-                r.restart_explorer |= t.restart_explorer;
-                r.restart_pc |= t.restart_pc;
-            }
-            Err(e) => r.failed.push((t.name.to_string(), e.to_string())),
-        }
-    }
-    r
-}
 
 #[cfg(test)]
 mod t {

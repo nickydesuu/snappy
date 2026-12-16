@@ -57,14 +57,10 @@ pub async fn revert_all() -> Result<usize> {
     .await
 }
 
+/// Perfil → ids de sus tweaks (la interfaz los aplica uno a uno y lo anima).
 #[tauri::command]
-pub async fn apply_profile(id: String) -> Result<profiles::ProfileResult> {
-    blocking(move || {
-        let r = profiles::apply(&id);
-        system::broadcast_settings_change();
-        Ok(r)
-    })
-    .await
+pub fn list_profiles() -> HashMap<&'static str, &'static [&'static str]> {
+    profiles::PROFILES.iter().map(|p| (p.id, p.tweaks)).collect()
 }
 
 #[tauri::command]

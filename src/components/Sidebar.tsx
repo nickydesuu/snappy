@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import isotype from "../assets/isotype.png";
 import { BLOCK_LABEL, SECTIONS, type Block, type Section } from "../sections";
+import { version } from "../appSettings";
 import { page, setPage, states, tweaks } from "../store";
 import { Icon } from "./Icon";
 
@@ -30,6 +31,7 @@ export function Sidebar() {
         <span class="wordmark">
           snapp<span class="wordmark-y">y<i /></span>
         </span>
+        <Show when={version()}><span class="brand-version">v{version()}</span></Show>
       </div>
 
       <div class="nav-scroll">

@@ -1,7 +1,7 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { createStore } from "solid-js/store";
-import { api, type GameStatus, type ProfileResult } from "../api";
-import { refreshAll, revertAll, setNeedsExplorer, setNeedsReboot, toast } from "../store";
+import { api, type GameStatus } from "../api";
+import { toast } from "../store";
 
 function GameCard(props: { game: GameStatus; reload: () => void }) {
   const g = () => props.game;
@@ -103,74 +103,3 @@ export function GameProfiles() {
   );
 }
 
-const PROFILES = [
-  { id: "competitive", name: "Competitivo (Esports)", desc: "Todo lo que baja latencia y sube FPS: planificador, energía al máximo, red, Game Bar fuera, prioridad a juegos, ratón 1:1 y GPU optimizada.", block: "optimize" },
-  { id: "clean_desktop", name: "Escritorio limpio", desc: "La estética: menú clásico, sin anuncios ni sugerencias, sin Copilot ni Widgets, modo oscuro y acento cian de Snappy.", block: "personalize" },
-  { id: "balanced", name: "Equilibrado", desc: "Solo lo más seguro de cada lado: mejoras de juego suaves, privacidad básica y limpieza de interfaz.", block: "gaming" },
-];
-
-export function ProfilesPage() {
-  const [result, setResult] = createSignal<ProfileResult | null>(null);
-  const [busy, setBusy] = createSignal<string | null>(null);
-  const [confirm, setConfirm] = createSignal(false);
-
-  const apply = async (id: string) => {
-    setBusy(id);
-    try {
-      const r = await api.applyProfile(id);
-      setResult(r);
-      if (r.restartExplorer) setNeedsExplorer(true);
-      if (r.restartPc) setNeedsReboot(true);
-      await refreshAll();
-      toast(`Perfil aplicado: ${r.applied.length} cambios`, r.failed.length ? "error" : "ok");
-    } catch (e) {
-      toast(String(e), "error");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  return (
-    <div class="stack">
-      <div class="profile-grid">
-        <For each={PROFILES}>
-          {(p) => (
-            <div class={`card block-card block-${p.block}`}>
-              <div class="block-title">{p.name}</div>
-              <div class="block-desc">{p.desc}</div>
-              <button class="btn btn-accent profile-btn" disabled={!!busy()} onClick={() => apply(p.id)}>
-                {busy() === p.id ? "Aplicando…" : "Aplicar perfil"}
-              </button>
-            </div>
-          )}
-        </For>
-        <div class="card block-card block-system">
-          <div class="block-title">Restaurar todo</div>
-          <div class="block-desc">Devuelve cada cambio de Snappy a su valor original usando las copias de seguridad.</div>
-          <button class="btn btn-danger profile-btn" onClick={async () => {
-            if (!confirm()) {
-              setConfirm(true);
-              setTimeout(() => setConfirm(false), 3000);
-              return;
-            }
-            setConfirm(false);
-            await revertAll();
-          }}>{confirm() ? "¿Seguro? Pulsa otra vez" : "Restaurar todo"}</button>
-        </div>
-      </div>
-
-      <Show when={result()}>
-        {(r) => (
-          <div class="card tool">
-            <div class="tweak-name">Resultado</div>
-            <div class="result-list">
-              <div>✓ Aplicados ({r().applied.length}): {r().applied.join(", ") || "ninguno (ya estaba todo activo)"}</div>
-              <Show when={r().skipped.length}><div>— Omitidos por tu hardware: {r().skipped.join(", ")}</div></Show>
-              <For each={r().failed}>{([n, e]) => <div class="err">✗ {n}: {e}</div>}</For>
-            </div>
-          </div>
-        )}
-      </Show>
-    </div>
-  );
-}

@@ -20,6 +20,8 @@ pub enum Corner {
 pub struct Settings {
     /// Buscar actualizaciones al abrir Snappy.
     pub check_updates: bool,
+    /// Escala de la interfaz. `0` = automática según la pantalla.
+    pub ui_scale: f64,
     /// Esquina de la pantalla donde aparece el overlay (Alt+H).
     pub overlay_corner: Corner,
     /// El punto de restauración inicial ya se creó.
@@ -28,7 +30,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { check_updates: true, overlay_corner: Corner::TopLeft, restore_point_created: false }
+        Settings { check_updates: true, ui_scale: 0.0, overlay_corner: Corner::TopLeft, restore_point_created: false }
     }
 }
 

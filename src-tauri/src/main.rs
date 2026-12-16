@@ -6,6 +6,7 @@ mod bench;
 mod commands;
 mod error;
 mod games;
+mod layout;
 mod monitor;
 mod nvapi;
 mod profiles;
@@ -17,33 +18,44 @@ mod tweaks;
 
 use commands::{app, tools as tool_cmds, tweaks as tweak_cmds};
 use tauri::Manager;
-use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+
+const OVERLAY_KEY: Shortcut = Shortcut { mods: Modifiers::ALT, key: Code::KeyH, id: 0 };
 
 fn main() {
-    let overlay_key = Shortcut::new(Some(Modifiers::ALT), Code::KeyH);
-
     tauri::Builder::default()
+        // Abrir Snappy por segunda vez solo trae al frente la ventana que ya existe.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         // Alt+H abre/cierra el overlay. Solo existe mientras Snappy está abierto.
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_shortcut(overlay_key)
-                .expect("atajo Alt+H")
-                .with_handler(move |app, shortcut, event| {
-                    if shortcut == &overlay_key && event.state() == ShortcutState::Pressed {
+                .with_handler(|app, shortcut, event| {
+                    if shortcut.key == Code::KeyH && event.state() == ShortcutState::Pressed {
                         let _ = app::toggle_overlay_window(app);
                     }
                 })
                 .build(),
         )
         .setup(|app| {
+            // Si otro programa ya usa Alt+H, Snappy arranca igual: el overlay
+            // sigue disponible desde su botón en Monitor.
+            let _ = app.global_shortcut().register(OVERLAY_KEY);
+
             let window = app.get_webview_window("main").ok_or("no se encontró la ventana principal")?;
             // Mica (Win11) vía DwmSetWindowAttribute; si la build no lo soporta, Acrylic.
             if window_vibrancy::apply_mica(&window, Some(true)).is_err() {
                 let _ = window_vibrancy::apply_acrylic(&window, Some((11, 13, 16, 200)));
             }
-            // Se crea oculta y se muestra ya con el efecto: sin parpadeo blanco.
+            // Tamaño y zoom según la pantalla; se crea oculta y se muestra ya
+            // ajustada y con el efecto: sin parpadeo blanco ni saltos.
+            layout::fit_on_start(&window);
             window.show()?;
             Ok(())
         })
@@ -59,7 +71,7 @@ fn main() {
             tweak_cmds::get_states,
             tweak_cmds::set_tweak,
             tweak_cmds::revert_all,
-            tweak_cmds::apply_profile,
+            tweak_cmds::list_profiles,
             tweak_cmds::restart_explorer,
             app::system_info,
             app::app_status,

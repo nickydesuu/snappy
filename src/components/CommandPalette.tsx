@@ -38,11 +38,16 @@ export function CommandPalette() {
         key: `section:${s.id}`,
         title: `Ir a ${s.label}`,
         hint: "Sección",
-        haystack: norm(`${s.label} ${s.subtitle}`),
+        haystack: norm(`ir a ${s.label} ${s.subtitle}`),
         run: () => goTo(s.id),
       })),
     ];
-    return all.filter((i) => words.every((w) => i.haystack.includes(w))).slice(0, 9);
+    // Primero lo que coincide en el título; después lo que coincide en la descripción.
+    const inTitle = (i: Item) => (words.every((w) => norm(i.title).includes(w)) ? 0 : 1);
+    return all
+      .filter((i) => words.every((w) => i.haystack.includes(w)))
+      .sort((a, b) => inTitle(a) - inTitle(b))
+      .slice(0, 9);
   });
 
   const close = () => setPaletteOpen(false);

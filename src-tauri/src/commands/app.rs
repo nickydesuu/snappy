@@ -3,7 +3,7 @@
 use super::blocking;
 use crate::error::{Result, SnappyError};
 use crate::settings::{self, Corner, Settings};
-use crate::{backup, bench, monitor, system};
+use crate::{backup, bench, layout, monitor, system};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -56,9 +56,14 @@ pub fn get_settings() -> Settings {
     settings::load()
 }
 
+/// Guarda los ajustes y aplica al momento los que se ven (escala de la interfaz).
 #[tauri::command]
-pub fn set_settings(value: Settings) -> Result<()> {
-    settings::save(&value)
+pub fn set_settings(app: AppHandle, value: Settings) -> Result<()> {
+    settings::save(&value)?;
+    if let Some(w) = app.get_webview_window("main") {
+        layout::apply_zoom(&w);
+    }
+    Ok(())
 }
 
 #[tauri::command]

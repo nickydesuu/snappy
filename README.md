@@ -40,7 +40,7 @@
 | 🧩 **Apps** | Apartados dedicados para **Vivaldi** (memoria, procesos, flags, interfaz) y **Steam** (arranque, prioridad del web helper, limpieza). |
 | 🔁 **Perfiles de 1 clic** | *Competitivo*, *Escritorio limpio*, *Equilibrado* y *Restaurar todo*. |
 
-Con **95 tweaks**, buscador global (`Ctrl+K`) y actualizaciones automáticas firmadas desde *Ajustes*.
+Con **95 tweaks**, buscador global (`Ctrl+K`), escala automática según tu pantalla (`Ctrl +` / `Ctrl −`) y actualizaciones automáticas firmadas desde *Ajustes* (`Ctrl+,`).
 
 ## Cómo funciona
 
