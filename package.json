@@ -1,7 +1,7 @@
 {
   "name": "snappy",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Snappy - Win11 Optimize & Personalize",
   "license": "MIT",
   "type": "module",
