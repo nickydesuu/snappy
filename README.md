@@ -21,7 +21,8 @@
 ## Por qué Snappy
 
 - **Aplica y olvídate.** Todo lo que cambia Snappy queda guardado en Windows (Registro, servicios, planes de energía, archivos de configuración). Cierras la app y el PC sigue optimizado: **cero procesos en segundo plano**.
-- **Ligera de verdad.** Rust + Tauri 2 con el WebView2 del propio Windows: instalador de **~2 MB**, sin Electron ni Chromium embebido.
+- **Ligera de verdad.** Rust + Tauri 2 con el WebView2 del propio Windows: instalador de **~3 MB**, sin Electron ni Chromium embebido.
+- **Privada.** Snappy no recoge ningún dato ni tiene telemetría. Solo se conecta a GitHub para buscar actualizaciones (y a winget si le pides instalar una app).
 - **Todo es reversible.** Antes de tocar nada guarda el valor original de cada ajuste en `%APPDATA%\Snappy\backups`, crea un punto de restauración la primera vez y cualquier cambio se deshace con un clic.
 - **Sencilla, pero potente.** Eliges un **modo** (Performance, Smooth, Escritorio limpio o Equilibrado) o activas **packs** visuales de un clic. Los más de 100 ajustes individuales siguen ahí, plegados, para quien quiera afinar.
 
@@ -72,6 +73,10 @@ src-tauri/src/
 ## Instalación
 
 Descarga `Snappy_x.y.z_x64-setup.exe` desde [Releases](https://github.com/nickydesuu/snappy/releases/latest). Snappy pide permisos de administrador al abrirse porque modifica ajustes del sistema.
+
+> **«Windows protegió tu PC».** El instalador aún no tiene firma de código (es de pago y está pendiente), así que SmartScreen avisa con cualquier programa nuevo sin firmar. Pulsa **Más información → Ejecutar de todas formas**. El código es abierto y cada versión la compila GitHub Actions a partir de este repositorio.
+
+> Los ajustes de navegadores (Chrome, Edge, Brave, Vivaldi y Firefox) usan las directivas oficiales de cada navegador, así que verás el aviso «Administrado por tu organización». Es normal y desaparece al quitarlos.
 
 > Algunos tweaks del apartado **Avanzado** tienen contrapartidas (seguridad, batería, compatibilidad con anti-trampas). Lee su descripción antes de activarlos.
 

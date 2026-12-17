@@ -1055,3 +1055,5 @@ section.card.tool > .list-title { margin: 0 0 2px; }
 @media (max-width: 1000px) {
   .glass-levels { grid-template-columns: repeat(2, 1fr); }
 }
+.glass-level.ask { border-color: var(--amber); }
+.glass-warn { color: var(--amber); }

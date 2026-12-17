@@ -50,13 +50,13 @@ pub const OPS: CustomOps = CustomOps { apply: install, revert: uninstall, detect
 
 fn install() -> Result<()> {
     let exe = std::env::current_exe()?.to_string_lossy().replace('\'', "''");
-    // Tarea al iniciar sesión, con privilegios elevados (Snappy los pide) para
-    // que no salga el aviso de UAC; sin límite de tiempo y también con batería.
+    // Tarea al iniciar sesión, como usuario normal (sin admin: el vigilante no
+    // lo necesita), sin límite de tiempo y también con batería.
     let script = format!(
         "$a=New-ScheduledTaskAction -Execute '{exe}' -Argument '{ARG}';\
          $t=New-ScheduledTaskTrigger -AtLogOn -User \"$env:USERDOMAIN\\$env:USERNAME\";\
          $s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew;\
-         $p=New-ScheduledTaskPrincipal -UserId \"$env:USERDOMAIN\\$env:USERNAME\" -LogonType Interactive -RunLevel Highest;\
+         $p=New-ScheduledTaskPrincipal -UserId \"$env:USERDOMAIN\\$env:USERNAME\" -LogonType Interactive -RunLevel Limited;\
          Register-ScheduledTask -TaskPath '\\Snappy\\' -TaskName 'SteamClose' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null;\
          Start-ScheduledTask -TaskPath '\\Snappy\\' -TaskName 'SteamClose'"
     );
@@ -74,7 +74,13 @@ fn uninstall() -> Result<()> {
 /// Al abrir Snappy (p. ej. tras actualizarse) vuelve a lanzar el vigilante
 /// si el ajuste está activo. Si ya está en marcha no hace nada.
 pub fn ensure_running() {
-    if task_file().exists() {
+    let Ok(xml) = std::fs::read(task_file()) else { return };
+    // Las tareas de la v0.5.0 se crearon con privilegios elevados: se rehacen.
+    let text = String::from_utf16_lossy(&xml.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect::<Vec<_>>());
+    if text.contains("HighestAvailable") {
+        stop_running();
+        let _ = install();
+    } else {
         let _ = system::run("schtasks.exe", &["/Run", "/TN", TASK]);
     }
 }

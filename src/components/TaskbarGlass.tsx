@@ -19,11 +19,15 @@ type Level = (typeof LEVELS)[number]["id"];
 export function TaskbarGlass() {
   const [tb, { refetch }] = createResource(() => api.appInstalled("translucenttb"));
   const [busy, setBusy] = createSignal(false);
+  /** Nivel elegido que obliga a desinstalar TranslucentTB: se confirma antes. */
+  const [pending, setPending] = createSignal<Level | null>(null);
   const level = (): Level =>
     tb() ? "glass" : states.disable_transparency ? "opaque" : states.taskbar_more_transparent ? "more" : "normal";
 
   const choose = async (id: Level) => {
-    if (busy() || id === level()) return;
+    if (busy() || id === level()) return setPending(null);
+    if (tb() && id !== "glass" && pending() !== id) return setPending(id);
+    setPending(null);
     setBusy(true);
     try {
       if (tb() && id !== "glass") toast(await api.uninstallApp("translucenttb"), "ok");
@@ -54,14 +58,22 @@ export function TaskbarGlass() {
       <div class="glass-levels">
         <For each={LEVELS}>
           {(l) => (
-            <button class="glass-level" classList={{ on: level() === l.id }} disabled={busy() || tb.loading} onClick={() => choose(l.id)}>
+            <button class="glass-level" classList={{ on: level() === l.id, ask: pending() === l.id }} disabled={busy() || tb.loading} onClick={() => choose(l.id)}>
               <span class={`glass-preview p-${l.id}`}><i /></span>
               <b>{l.name}</b>
             </button>
           )}
         </For>
       </div>
-      <p class="glass-desc">{LEVELS.find((l) => l.id === level())?.desc}</p>
+      <Show
+        when={pending()}
+        fallback={<p class="glass-desc">{LEVELS.find((l) => l.id === level())?.desc}</p>}
+      >
+        <p class="glass-desc glass-warn">
+          Para usar «{LEVELS.find((l) => l.id === pending())?.name}» hay que desinstalar TranslucentTB. Pulsa otra vez para
+          confirmarlo.
+        </p>
+      </Show>
     </section>
   );
 }

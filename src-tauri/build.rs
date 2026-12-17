@@ -1,7 +1,7 @@
 fn main() {
-    // El manifiesto con `requireAdministrator` solo se incrusta en release.
-    // Motivo: en `tauri dev`, cargo lanza el .exe directamente y Windows
-    // devolvería el error 740 ("requiere elevación") si la terminal no es admin.
+    // El manifiesto (estilos modernos de Windows) solo se incrusta en release.
+    // No pide administrador: Snappy se relanza elevado él mismo (main.rs) para
+    // que el vigilante de Steam pueda correr como usuario normal.
     let mut windows = tauri_build::WindowsAttributes::new();
     if std::env::var("PROFILE").as_deref() == Ok("release") {
         let manifest = include_str!("snappy.manifest");

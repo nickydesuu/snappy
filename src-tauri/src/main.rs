@@ -26,10 +26,19 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 const OVERLAY_KEY: Shortcut = Shortcut { mods: Modifiers::ALT, key: Code::KeyH, id: 0 };
 
 fn main() {
-    // Modo vigilante de Steam: sin ventana ni Tauri, solo espera eventos.
+    // Modo vigilante de Steam: sin ventana ni Tauri ni admin, solo espera eventos.
     if std::env::args().any(|a| a == steam_watch::ARG) {
         steam_watch::run();
         return;
+    }
+    // Snappy cambia ajustes del sistema: se pide a sí mismo permisos de
+    // administrador. Si el usuario cancela, no se abre (como antes). En
+    // desarrollo se abre sin ellos y la app lo avisa.
+    #[cfg(not(debug_assertions))]
+    if !system::is_elevated() && !std::env::args().any(|a| a == system::ELEVATED_ARG) {
+        if let system::Relaunch::Started | system::Relaunch::Cancelled = system::relaunch_elevated() {
+            return;
+        }
     }
     tauri::Builder::default()
         // Abrir Snappy por segunda vez solo trae al frente la ventana que ya existe.

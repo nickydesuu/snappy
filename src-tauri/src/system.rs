@@ -145,6 +145,51 @@ pub fn is_elevated() -> bool {
         .is_ok()
 }
 
+// Solo se usa en release (en desarrollo Snappy no se relanza).
+#[cfg_attr(debug_assertions, allow(dead_code))]
+pub enum Relaunch {
+    Started,
+    Cancelled,
+    Failed,
+}
+
+/// Marca que lleva la copia relanzada como administrador (evita bucles).
+#[cfg_attr(debug_assertions, allow(dead_code))]
+pub const ELEVATED_ARG: &str = "--elevated";
+
+/// Vuelve a abrir Snappy como administrador: sale el aviso de UAC de siempre.
+/// Va aquí y no en el manifiesto para que `snappy.exe --steam-watch` pueda
+/// arrancar sin privilegios.
+#[cfg_attr(debug_assertions, allow(dead_code))]
+pub fn relaunch_elevated() -> Relaunch {
+    use windows_sys::Win32::Foundation::{GetLastError, ERROR_CANCELLED};
+    use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW};
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let Ok(exe) = std::env::current_exe() else { return Relaunch::Failed };
+    let mut args: Vec<String> = std::env::args().skip(1).map(|a| format!("\"{}\"", a.replace('"', ""))).collect();
+    args.push(ELEVATED_ARG.into());
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let (verb, file, params) = (wide("runas"), wide(&exe.to_string_lossy()), wide(&args.join(" ")));
+    // SAFETY: estructura inicializada a cero con su tamaño; las cadenas viven
+    // hasta que ShellExecuteExW vuelve (SEE_MASK_NOASYNC espera a lanzarlo).
+    unsafe {
+        let mut info: SHELLEXECUTEINFOW = std::mem::zeroed();
+        info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        info.fMask = SEE_MASK_NOASYNC;
+        info.lpVerb = verb.as_ptr();
+        info.lpFile = file.as_ptr();
+        info.lpParameters = params.as_ptr();
+        info.nShow = SW_SHOWNORMAL;
+        if ShellExecuteExW(&mut info) != 0 {
+            Relaunch::Started
+        } else if GetLastError() == ERROR_CANCELLED {
+            Relaunch::Cancelled
+        } else {
+            Relaunch::Failed
+        }
+    }
+}
+
 // ───────── GPU ─────────
 
 pub const DISPLAY_CLASS: &str =

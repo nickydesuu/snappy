@@ -81,7 +81,7 @@ export function VivaldiPage() {
   return (
     <div class="stack">
       <AppHero id="vivaldi" name="Vivaldi" icon={VIVALDI_ICON}
-        tagline="Las directivas se aplican al reiniciar Vivaldi (compruébalas en vivaldi://policy). Para la interfaz y los flags, ciérralo antes.">
+        tagline="Las directivas se aplican al reiniciar Vivaldi (verás «Administrado por tu organización»: es normal). Para la interfaz y los flags, ciérralo antes.">
         <RunButton label="Limpiar caché" run={() => clean("vivaldi", "Vivaldi")} />
       </AppHero>
       <PackPage section={sectionById("vivaldi")} />
@@ -104,7 +104,7 @@ export function BravePage() {
   return (
     <div class="stack">
       <AppHero id="brave" name="Brave" icon={BRAVE_ICON}
-        tagline="Las directivas se aplican al reiniciar Brave (compruébalas en brave://policy). Para los flags, ciérralo antes.">
+        tagline="Las directivas se aplican al reiniciar Brave (verás «Administrado por tu organización»: es normal). Para los flags, ciérralo antes.">
         <RunButton label="Limpiar caché" run={() => clean("brave", "Brave")} />
       </AppHero>
       <PackPage section={sectionById("brave")} />
@@ -126,7 +126,7 @@ export function FirefoxPage() {
   return (
     <div class="stack">
       <AppHero id="firefox" name="Firefox" icon={FIREFOX_ICON}
-        tagline="Las directivas se aplican al reiniciar Firefox (compruébalas en about:policies). Para la velocidad y el scroll, ciérralo antes.">
+        tagline="Las directivas se aplican al reiniciar Firefox (verás «Administrado por tu organización»: es normal). Para la velocidad y el scroll, ciérralo antes.">
         <RunButton label="Limpiar caché" run={() => clean("firefox", "Firefox")} />
       </AppHero>
       <PackPage section={sectionById("firefox")} />
