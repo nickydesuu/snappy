@@ -45,6 +45,8 @@ const I = {
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
   steam: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 8.5a2.5 2.5 0 1 1 0 .01M8 15l4-2",
   tray: "M4 13h4l2 3h4l2-3h4M4 13l2-8h12l2 8v6H4z",
+  power: "M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0",
+  news: "M4 5h13v14H5a1 1 0 0 1-1-1zM17 8h3v10a1 1 0 0 1-2 0M8 9h5M8 13h5",
 };
 
 export const PACKS: Record<string, Pack[]> = {
@@ -110,8 +112,21 @@ export const PACKS: Record<string, Pack[]> = {
     { id: "viv_smooth", title: "Vivaldi fluido", desc: "Interfaz sin animaciones lentas, scroll suave y flags de rendimiento.", icon: I.wave, tweaks: ["vivaldi_light_ui", "vivaldi_flags", "vivaldi_smooth_scroll"] },
     { id: "viv_private", title: "Vivaldi discreto", desc: "Sin métricas de Chromium ni precarga de páginas en segundo plano.", icon: I.lock, tweaks: ["vivaldi_no_metrics", "vivaldi_no_preload"] },
   ],
+  brave: [
+    { id: "brave_light", title: "Brave ligero", desc: "Cero procesos al cerrar, pestañas que hibernan antes, ahorro en batería y sin corrector.", icon: I.feather, tweaks: ["brave_no_background", "brave_memory_saver", "brave_battery_saver", "brave_no_spellcheck"] },
+    { id: "brave_clean", title: "Brave sin extras", desc: "Fuera Rewards, Wallet, VPN, Leo (IA), News y Talk: solo el navegador.", icon: I.ban, tweaks: ["brave_no_crypto", "brave_no_ai", "brave_no_news"] },
+    { id: "brave_smooth", title: "Brave fluido", desc: "Flags de rendimiento por GPU, descargas en paralelo y scroll suave.", icon: I.wave, tweaks: ["brave_flags", "brave_smooth_scroll"] },
+    { id: "brave_private", title: "Brave discreto", desc: "Sin estadísticas de uso ni precarga de páginas en segundo plano.", icon: I.lock, tweaks: ["brave_no_telemetry", "brave_no_preload"] },
+  ],
+  firefox: [
+    { id: "ff_fast", title: "Firefox rápido", desc: "Pinta antes las páginas, más caché gráfica y más conexiones a la vez.", icon: I.rocket, tweaks: ["firefox_fast"] },
+    { id: "ff_smooth", title: "Firefox fluido", desc: "Scroll con física suave, como en Chrome y Edge.", icon: I.wave, tweaks: ["firefox_smooth_scroll"] },
+    { id: "ff_clean", title: "Firefox limpio", desc: "Sin anuncios en la nueva pestaña ni en la barra, sin recomendaciones y sin IA.", icon: I.news, tweaks: ["firefox_clean_home", "firefox_no_nags", "firefox_no_ai"] },
+    { id: "ff_quiet", title: "Firefox discreto", desc: "Sin telemetría, sin estudios y sin tareas programadas de fondo.", icon: I.lock, tweaks: ["firefox_no_telemetry", "firefox_no_background"] },
+  ],
   steam: [
     { id: "steam_quiet", title: "Steam que no molesta", desc: "Arranca en la bandeja y su navegador interno nunca le quita CPU a tu juego.", icon: I.tray, tweaks: ["steam_silent_start", "steam_webhelper_low_priority"] },
+    { id: "steam_close", title: "La X cierra Steam", desc: "Al cerrar la ventana de Steam se cierra de verdad, sin quedarse en la bandeja (salvo si estás jugando).", icon: I.power, tweaks: ["steam_close_on_x"] },
     { id: "steam_fast", title: "Descargas rápidas", desc: "Más conexiones a la vez y sin HTTP/2: a mucha gente le multiplica la velocidad de descarga.", icon: I.rocket, tweaks: ["steam_fast_downloads"] },
   ],
 };

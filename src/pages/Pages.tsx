@@ -65,6 +65,18 @@ export function HomePage() {
         </div>
       </section>
 
+      <section class="card safe-card">
+        <span class="safe-icon"><Icon d={ICONS.shield} size={26} /></span>
+        <div class="safe-text">
+          <b>Snappy no va a romper tu PC</b>
+          <p>
+            Cada cambio guarda antes cómo estaba y se deshace con un clic, uno a uno o todos a la vez. Aun así, te
+            recomendamos crear un punto de restauración antes de empezar: tarda un minuto y es tu red de seguridad.
+          </p>
+        </div>
+        <button class="btn btn-accent" onClick={() => goTo("backups")}>Hacer copia de seguridad</button>
+      </section>
+
       <div class="spec-row">
         <span><b>{sysInfo()?.osName ?? "Windows"}</b>{sysInfo()?.displayVersion}</span>
         <span class="ellipsis" title={sysInfo()?.cpu}><b>CPU</b>{sysInfo()?.cpu.replace(/\(R\)|\(TM\)|CPU|Processor/g, "").trim()}</span>

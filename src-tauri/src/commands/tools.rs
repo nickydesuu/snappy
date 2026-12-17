@@ -1,8 +1,8 @@
-//! Mantenimiento, desinstalador, DNS, juegos y Steam.
+//! Limpieza, Rescate, desinstalador, DNS, juegos y apps.
 
 use super::blocking;
 use crate::error::Result;
-use crate::{games, tools, tweaks};
+use crate::{games, rescue, tools, tweaks};
 use std::collections::HashMap;
 
 #[tauri::command]
@@ -23,18 +23,13 @@ pub async fn clean_run(ids: Vec<String>, recycle_bin: bool) -> Result<u64> {
 }
 
 #[tauri::command]
-pub async fn optimize_drives() -> Result<Vec<tools::DriveResult>> {
-    tools::optimize_drives().await
+pub fn rescue_list() -> &'static [rescue::Fix] {
+    rescue::FIXES
 }
 
 #[tauri::command]
-pub async fn repair_system() -> Result<String> {
-    tools::repair_system().await
-}
-
-#[tauri::command]
-pub async fn fix_defender() -> Result<String> {
-    tools::fix_defender().await
+pub async fn rescue_run(id: String) -> Result<String> {
+    rescue::run(&id).await
 }
 
 #[tauri::command]
@@ -88,13 +83,18 @@ pub async fn steam_restart_webhelper() -> Result<()> {
 }
 
 #[tauri::command]
-pub fn app_installed(id: String) -> bool {
-    tools::app_installed(&id)
+pub async fn app_installed(id: String) -> Result<bool> {
+    blocking(move || Ok(tools::app_installed(&id))).await
 }
 
 #[tauri::command]
 pub async fn install_app(id: String) -> Result<String> {
     tools::install_app(id).await
+}
+
+#[tauri::command]
+pub async fn uninstall_app(id: String) -> Result<String> {
+    tools::uninstall_app(id).await
 }
 
 #[tauri::command]

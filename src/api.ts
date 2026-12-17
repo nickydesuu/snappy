@@ -5,7 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 export type Category =
   | "taskbar" | "explorer" | "desktop" | "appearance" | "declutter"
   | "latency" | "network" | "system" | "privacy" | "advanced"
-  | "gaming" | "vivaldi" | "steam";
+  | "gaming" | "vivaldi" | "brave" | "firefox" | "steam";
 
 export interface TweakInfo {
   id: string;
@@ -33,7 +33,7 @@ export interface Settings { checkUpdates: boolean; uiScale: number; overlayCorne
 export interface PaletteState { color: string | null; taskbar: boolean; borders: boolean; custom: boolean }
 
 export interface CleanCategory { id: string; name: string; description: string; group: "windows" | "apps"; bytes: number; files: number; defaultOn: boolean }
-export interface DriveResult { letter: string; media: string; action: string; ok: boolean }
+export interface RescueFix { id: string; group: string; name: string; desc: string; reboot: boolean }
 export interface BloatApp { id: string; name: string; description: string; installed: boolean }
 export interface DnsProvider { id: string; name: string; primary: string; secondary: string; pingMs: number | null }
 
@@ -93,9 +93,8 @@ export const api = {
   // Herramientas
   cleanScan: () => invoke<CleanCategory[]>("clean_scan"),
   cleanRun: (ids: string[], recycleBin: boolean) => invoke<number>("clean_run", { ids, recycleBin }),
-  optimizeDrives: () => invoke<DriveResult[]>("optimize_drives"),
-  repairSystem: () => invoke<string>("repair_system"),
-  fixDefender: () => invoke<string>("fix_defender"),
+  rescueList: () => invoke<RescueFix[]>("rescue_list"),
+  rescueRun: (id: string) => invoke<string>("rescue_run", { id }),
   openDriverPage: (vendor: string) => invoke<void>("open_driver_page", { vendor }),
   bloatList: () => invoke<BloatApp[]>("bloat_list"),
   bloatRemove: (ids: string[]) => invoke<string[]>("bloat_remove", { ids }),
@@ -110,4 +109,5 @@ export const api = {
   steamShutdown: () => invoke<void>("steam_shutdown"),
   appInstalled: (id: string) => invoke<boolean>("app_installed", { id }),
   installApp: (id: string) => invoke<string>("install_app", { id }),
+  uninstallApp: (id: string) => invoke<string>("uninstall_app", { id }),
 };

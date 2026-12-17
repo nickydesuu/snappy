@@ -10,6 +10,7 @@
 //! - `Custom`: lógica propia (powercfg, adaptadores de red, bcdedit, NVAPI...).
 
 mod catalog_apps;
+mod catalog_browsers;
 mod catalog_optimize;
 mod catalog_personalize;
 pub mod custom;
@@ -41,6 +42,8 @@ pub enum Category {
     Gaming,
     // Apps
     Vivaldi,
+    Brave,
+    Firefox,
     Steam,
 }
 
@@ -176,6 +179,26 @@ fn svc_exists(name: &str) -> bool {
     registry::key_exists(Hive::HKLM, &svc_path(name))
 }
 
+/// Cambia el tipo de inicio de un servicio. Primero por el Registro; si
+/// Windows protege la clave (pasa con varios servicios en 24H2+, incluso
+/// siendo administrador), se lo pedimos al Administrador de servicios,
+/// que sí tiene permiso.
+fn set_service_start(name: &str, start: u32) -> Result<()> {
+    if registry::write(Hive::HKLM, &svc_path(name), "Start", &Data::Dword(start)).is_ok() {
+        return Ok(());
+    }
+    let mode = match start {
+        2 => "auto",
+        4 => "disabled",
+        _ => "demand",
+    };
+    system::run("sc.exe", &["config", name, "start=", mode])
+        .map(|_| ())
+        .map_err(|_| SnappyError::Command(format!("Windows no deja cambiar el servicio {name}")))
+}
+
+type ServiceBackup = Vec<(String, u32)>;
+
 /// Aplica una lista de valores calculada en tiempo de ejecución
 /// (rutas que dependen del PC: adaptadores de red, GPU...) con backup.
 pub fn apply_sets(id: &str, sets: &[(Hive, String, &'static str, Data)]) -> Result<()> {
@@ -275,12 +298,17 @@ impl Tweak {
                 apply_sets(self.id, &owned)?;
             }
             TweakKind::Services(list) => {
-                let owned: Vec<_> = list
-                    .iter()
-                    .filter(|s| svc_exists(s.name))
-                    .map(|s| (Hive::HKLM, svc_path(s.name), "Start", Data::Dword(s.start)))
-                    .collect();
-                apply_sets(self.id, &owned)?;
+                let present: Vec<_> = list.iter().filter(|s| svc_exists(s.name)).collect();
+                if !backup::has_state(self.id) && !backup::exists(self.id) {
+                    let prev: ServiceBackup = present
+                        .iter()
+                        .map(|s| (s.name.to_string(), registry::read_dword(Hive::HKLM, &svc_path(s.name), "Start").unwrap_or(MANUAL)))
+                        .collect();
+                    backup::save_state(self.id, &prev)?;
+                }
+                for s in &present {
+                    set_service_start(s.name, s.start)?;
+                }
                 // Paramos ya los deshabilitados para liberar RAM sin reiniciar.
                 for s in list.iter().filter(|s| s.start == DISABLED && svc_exists(s.name)) {
                     let _ = system::run("sc.exe", &["stop", s.name]);
@@ -309,10 +337,15 @@ impl Tweak {
                 }
             }
             TweakKind::Services(list) => {
-                if !backup::restore(self.id)? {
-                    // Sin backup no sabemos el valor original: "manual" es lo seguro.
+                if let Some(prev) = backup::load_state::<ServiceBackup>(self.id) {
+                    for (name, start) in prev {
+                        set_service_start(&name, start)?;
+                    }
+                    backup::clear_state(self.id);
+                } else if !backup::restore(self.id).unwrap_or(false) {
+                    // Sin copia (o de versiones anteriores y protegida): "manual" es lo seguro.
                     for s in list.iter().filter(|s| svc_exists(s.name)) {
-                        registry::write(Hive::HKLM, &svc_path(s.name), "Start", &Data::Dword(MANUAL))?;
+                        set_service_start(s.name, MANUAL)?;
                     }
                 }
             }
@@ -325,7 +358,7 @@ impl Tweak {
     }
 
     pub fn has_backup(&self) -> bool {
-        backup::exists(self.id)
+        backup::exists(self.id) || backup::has_state(self.id)
     }
 }
 
@@ -334,6 +367,7 @@ pub fn all() -> impl Iterator<Item = &'static Tweak> {
         .iter()
         .chain(catalog_optimize::TWEAKS.iter())
         .chain(catalog_apps::TWEAKS.iter())
+        .chain(catalog_browsers::TWEAKS.iter())
 }
 
 pub use catalog_apps::{restart_steam_webhelper, shutdown_steam};

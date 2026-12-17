@@ -12,7 +12,9 @@ mod nvapi;
 mod palette;
 mod profiles;
 mod registry;
+mod rescue;
 mod settings;
+mod steam_watch;
 mod system;
 mod tools;
 mod tweaks;
@@ -24,6 +26,11 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 const OVERLAY_KEY: Shortcut = Shortcut { mods: Modifiers::ALT, key: Code::KeyH, id: 0 };
 
 fn main() {
+    // Modo vigilante de Steam: sin ventana ni Tauri, solo espera eventos.
+    if std::env::args().any(|a| a == steam_watch::ARG) {
+        steam_watch::run();
+        return;
+    }
     tauri::Builder::default()
         // Abrir Snappy por segunda vez solo trae al frente la ventana que ya existe.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -58,6 +65,8 @@ fn main() {
             // ajustada y con el efecto: sin parpadeo blanco ni saltos.
             layout::fit_on_start(&window);
             window.show()?;
+            // Tras una actualización el vigilante de Steam pudo quedar parado.
+            std::thread::spawn(steam_watch::ensure_running);
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -94,9 +103,8 @@ fn main() {
             app::palette_reset,
             tool_cmds::clean_scan,
             tool_cmds::clean_run,
-            tool_cmds::optimize_drives,
-            tool_cmds::repair_system,
-            tool_cmds::fix_defender,
+            tool_cmds::rescue_list,
+            tool_cmds::rescue_run,
             tool_cmds::open_driver_page,
             tool_cmds::bloat_list,
             tool_cmds::bloat_remove,
@@ -110,6 +118,7 @@ fn main() {
             tool_cmds::steam_shutdown,
             tool_cmds::app_installed,
             tool_cmds::install_app,
+            tool_cmds::uninstall_app,
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar Snappy");

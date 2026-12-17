@@ -26,6 +26,8 @@ windows-sys = { version = "0.59", features = [
     "Win32_System_SystemInformation",
     "Win32_System_LibraryLoader",
     "Win32_System_Performance",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
 ] }
 
 # Binario pequeño y rápido: optimización completa, sin símbolos y sin unwinding.

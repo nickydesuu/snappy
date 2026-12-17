@@ -1,10 +1,11 @@
-//! Bloque «Apps»: optimización a fondo de Vivaldi y Steam.
+//! Bloque «Apps»: Vivaldi y Steam (Brave y Firefox, en `catalog_browsers`).
 //!
 //! Solo se usan ajustes verificables:
 //! - Vivaldi lee las directivas de Chromium en HKLM\SOFTWARE\Policies\Vivaldi
 //!   (compruébalo en vivaldi://policy) y guarda sus ajustes en el JSON
 //!   `Preferences` / `Local State` del perfil.
-//! - Steam: arranque, prioridad de su navegador interno (steamwebhelper) y limpieza.
+//! - Steam: arranque, prioridad de su navegador interno (steamwebhelper),
+//!   descargas y cierre completo al pulsar la X.
 
 use super::{absent, apply_sets, dw, tw, Category::*, CustomOps, Risk, Tweak, TweakKind::*};
 use crate::backup;
@@ -72,29 +73,45 @@ pub static TWEAKS: &[Tweak] = &[
     tw("steam_fast_downloads", Steam, "Descargas de Steam más rápidas",
         "Desactiva HTTP/2 en las descargas y deja que Steam abra más conexiones a la vez (archivo steam_dev.cfg). A mucha gente le multiplica la velocidad; si a ti no, quítalo. Reinicia Steam para aplicarlo.",
         Custom(STEAM_FAST_DL)),
+    tw("steam_close_on_x", Steam, "Steam se cierra del todo al pulsar la X",
+        "Steam no tiene esta opción: al cerrar su ventana se queda en la bandeja gastando RAM. Con esto, cerrar la ventana principal lo cierra por completo (salvo si estás jugando). Para lograrlo queda un vigilante pequeño de Snappy que arranca con Windows, no gasta CPU (solo despierta cuando se cierra una ventana) y solo hace esto.",
+        Custom(crate::steam_watch::OPS)),
 ];
 
 // ───────── Vivaldi: edición de Preferences / Local State ─────────
 
-fn vivaldi_dir() -> PathBuf {
-    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join(r"Vivaldi\User Data")
+/// Navegador basado en Chromium: dónde guarda el perfil y cómo se llama su proceso.
+pub(super) struct Chromium {
+    pub name: &'static str,
+    pub exe: &'static str,
+    /// Carpeta «User Data», relativa a %LOCALAPPDATA%.
+    pub dir: &'static str,
 }
 
-fn vivaldi_running() -> bool {
-    system::run("tasklist.exe", &["/FI", "IMAGENAME eq vivaldi.exe", "/NH"])
-        .map(|s| s.to_ascii_lowercase().contains("vivaldi.exe"))
+pub(super) const VIVALDI: Chromium = Chromium { name: "Vivaldi", exe: "vivaldi.exe", dir: r"Vivaldi\User Data" };
+
+impl Chromium {
+    fn data_dir(&self) -> PathBuf {
+        PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join(self.dir)
+    }
+}
+
+pub(super) fn running(exe: &str) -> bool {
+    system::run("tasklist.exe", &["/FI", &format!("IMAGENAME eq {exe}"), "/NH"])
+        .map(|s| s.to_ascii_lowercase().contains(exe))
         .unwrap_or(false)
 }
 
-fn ensure_closed() -> Result<()> {
-    if vivaldi_running() {
-        return Err(SnappyError::Command("Cierra Vivaldi antes de aplicar este ajuste (si no, lo sobrescribe al salir)".into()));
+/// Los navegadores reescriben su configuración al salir: hay que cerrarlos antes.
+pub(super) fn ensure_closed(name: &str, exe: &str) -> Result<()> {
+    if running(exe) {
+        return Err(SnappyError::Command(format!("Cierra {name} antes de aplicar este ajuste (si no, lo sobrescribe al salir)")));
     }
     Ok(())
 }
 
 fn read_json(p: &PathBuf) -> Result<Value> {
-    let bytes = std::fs::read(p).map_err(|_| SnappyError::Command("No se encontró el perfil de Vivaldi".into()))?;
+    let bytes = std::fs::read(p).map_err(|_| SnappyError::Command("No se encontró el perfil del navegador".into()))?;
     Ok(serde_json::from_slice(&bytes)?)
 }
 
@@ -135,12 +152,12 @@ const UI_ID: &str = "vivaldi_light_ui";
 const UI_SETTINGS: &[(&str, bool)] = &[("vivaldi.theme.use_animation", false), ("vivaldi.panels.lazy_load", true)];
 
 fn prefs_path() -> PathBuf {
-    vivaldi_dir().join(r"Default\Preferences")
+    VIVALDI.data_dir().join(r"Default\Preferences")
 }
 
 const VIVALDI_UI: CustomOps = CustomOps {
     apply: || {
-        ensure_closed()?;
+        ensure_closed(VIVALDI.name, VIVALDI.exe)?;
         let p = prefs_path();
         let mut j = read_json(&p)?;
         if !backup::has_state(UI_ID) {
@@ -154,7 +171,7 @@ const VIVALDI_UI: CustomOps = CustomOps {
         write_json(&p, &j)
     },
     revert: || {
-        ensure_closed()?;
+        ensure_closed(VIVALDI.name, VIVALDI.exe)?;
         if let Some(prev) = backup::load_state::<Vec<(String, Option<Value>)>>(UI_ID) {
             let p = prefs_path();
             let mut j = read_json(&p)?;
@@ -175,24 +192,24 @@ const VIVALDI_UI: CustomOps = CustomOps {
 
 // ───────── Vivaldi: flags (vivaldi://flags, guardados en `Local State`) ─────────
 
-const PERF_FLAGS: &[&str] = &["enable-gpu-rasterization@1", "enable-zero-copy@1", "enable-parallel-downloading@1"];
-const SMOOTH_FLAGS: &[&str] = &["smooth-scrolling@1"];
+pub(super) const PERF_FLAGS: &[&str] = &["enable-gpu-rasterization@1", "enable-zero-copy@1", "enable-parallel-downloading@1"];
+pub(super) const SMOOTH_FLAGS: &[&str] = &["smooth-scrolling@1"];
 const GPU_FLAGS: &[&str] = &["ignore-gpu-blocklist@1"];
 
 const VIVALDI_FLAGS: CustomOps = CustomOps {
-    apply: || flags_apply("vivaldi_flags", PERF_FLAGS),
-    revert: || flags_revert("vivaldi_flags"),
-    detect: || flags_detect(PERF_FLAGS),
+    apply: || flags_apply(&VIVALDI, "vivaldi_flags", PERF_FLAGS),
+    revert: || flags_revert(&VIVALDI, "vivaldi_flags"),
+    detect: || flags_detect(&VIVALDI, PERF_FLAGS),
 };
 const VIVALDI_SMOOTH: CustomOps = CustomOps {
-    apply: || flags_apply("vivaldi_smooth_scroll", SMOOTH_FLAGS),
-    revert: || flags_revert("vivaldi_smooth_scroll"),
-    detect: || flags_detect(SMOOTH_FLAGS),
+    apply: || flags_apply(&VIVALDI, "vivaldi_smooth_scroll", SMOOTH_FLAGS),
+    revert: || flags_revert(&VIVALDI, "vivaldi_smooth_scroll"),
+    detect: || flags_detect(&VIVALDI, SMOOTH_FLAGS),
 };
 const VIVALDI_GPU: CustomOps = CustomOps {
-    apply: || flags_apply("vivaldi_force_gpu", GPU_FLAGS),
-    revert: || flags_revert("vivaldi_force_gpu"),
-    detect: || flags_detect(GPU_FLAGS),
+    apply: || flags_apply(&VIVALDI, "vivaldi_force_gpu", GPU_FLAGS),
+    revert: || flags_revert(&VIVALDI, "vivaldi_force_gpu"),
+    detect: || flags_detect(&VIVALDI, GPU_FLAGS),
 };
 
 /// Lo que hay que deshacer: flags que añadimos y variantes que quitamos.
@@ -202,8 +219,8 @@ struct FlagsState {
     removed: Vec<String>,
 }
 
-fn local_state() -> PathBuf {
-    vivaldi_dir().join("Local State")
+fn local_state(b: &Chromium) -> PathBuf {
+    b.data_dir().join("Local State")
 }
 
 fn flags_of(j: &Value) -> Vec<String> {
@@ -215,9 +232,9 @@ fn flags_of(j: &Value) -> Vec<String> {
 
 const LABS: &str = "browser.enabled_labs_experiments";
 
-fn flags_apply(id: &str, flags: &[&str]) -> Result<()> {
-    ensure_closed()?;
-    let p = local_state();
+pub(super) fn flags_apply(b: &Chromium, id: &str, flags: &[&str]) -> Result<()> {
+    ensure_closed(b.name, b.exe)?;
+    let p = local_state(b);
     let mut j = read_json(&p)?;
     let mut list = flags_of(&j);
     let mut st = FlagsState::default();
@@ -243,10 +260,10 @@ fn flags_apply(id: &str, flags: &[&str]) -> Result<()> {
     write_json(&p, &j)
 }
 
-fn flags_revert(id: &str) -> Result<()> {
-    ensure_closed()?;
+pub(super) fn flags_revert(b: &Chromium, id: &str) -> Result<()> {
+    ensure_closed(b.name, b.exe)?;
     if let Some(st) = backup::load_state::<FlagsState>(id) {
-        let p = local_state();
+        let p = local_state(b);
         let mut j = read_json(&p)?;
         let mut list: Vec<String> = flags_of(&j).into_iter().filter(|f| !st.added.contains(f)).collect();
         list.extend(st.removed);
@@ -257,8 +274,8 @@ fn flags_revert(id: &str) -> Result<()> {
     Ok(())
 }
 
-fn flags_detect(flags: &[&str]) -> bool {
-    read_json(&local_state())
+pub(super) fn flags_detect(b: &Chromium, flags: &[&str]) -> bool {
+    read_json(&local_state(b))
         .map(|j| {
             let l = flags_of(&j);
             flags.iter().all(|f| l.iter().any(|x| x == f))
@@ -271,7 +288,7 @@ fn flags_detect(flags: &[&str]) -> bool {
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const STEAM_SILENT_ID: &str = "steam_silent_start";
 
-fn steam_exe() -> Option<String> {
+pub(crate) fn steam_exe() -> Option<String> {
     registry::read_string(Hive::HKCU, r"Software\Valve\Steam", "SteamExe").map(|s| s.replace('/', "\\"))
 }
 

@@ -73,6 +73,8 @@ function AppHero(props: { id: string; name: string; tagline: string; icon: strin
 }
 
 const VIVALDI_ICON = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9l4 7 4-7";
+const BRAVE_ICON = "M12 3l7 3-1 9-6 6-6-6-1-9zM9 10l3 3 3-3";
+const FIREFOX_ICON = "M12 3a9 9 0 1 0 9 9c0-2-1-4-2-5 0 2-1 3-2 3 1-3-1-6-4-7 1 3-1 5-3 5-2 0-2-2-1-3-2 1-3 3-3 5";
 const STEAM_ICON = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 8.5a2.5 2.5 0 1 1 0 .01M8 15l4-2";
 
 export function VivaldiPage() {
@@ -98,11 +100,55 @@ export function VivaldiPage() {
   );
 }
 
+export function BravePage() {
+  return (
+    <div class="stack">
+      <AppHero id="brave" name="Brave" icon={BRAVE_ICON}
+        tagline="Las directivas se aplican al reiniciar Brave (compruébalas en brave://policy). Para los flags, ciérralo antes.">
+        <RunButton label="Limpiar caché" run={() => clean("brave", "Brave")} />
+      </AppHero>
+      <PackPage section={sectionById("brave")} />
+      <Checklist
+        title="Ajustes recomendados dentro de Brave"
+        note="Estos están en brave://settings y es mejor que los elijas tú:"
+        items={[
+          ["Shields", "deja el bloqueo de anuncios y rastreadores en «Agresivo» si las webs que usas no se rompen: páginas más ligeras."],
+          ["Sistema", "activa «Ahorro de memoria» y desactiva «Seguir ejecutando apps en segundo plano» si no lo hace ya Snappy."],
+          ["Apariencia", "oculta los botones de la barra que no uses (Leo, Wallet, VPN) para una barra limpia."],
+          ["Extensiones", "cada extensión es un proceso más: quita las que no uses a diario."],
+        ]}
+      />
+    </div>
+  );
+}
+
+export function FirefoxPage() {
+  return (
+    <div class="stack">
+      <AppHero id="firefox" name="Firefox" icon={FIREFOX_ICON}
+        tagline="Las directivas se aplican al reiniciar Firefox (compruébalas en about:policies). Para la velocidad y el scroll, ciérralo antes.">
+        <RunButton label="Limpiar caché" run={() => clean("firefox", "Firefox")} />
+      </AppHero>
+      <PackPage section={sectionById("firefox")} />
+      <Checklist
+        title="Ajustes recomendados dentro de Firefox"
+        note="Estos están en about:preferences y es mejor que los elijas tú:"
+        items={[
+          ["General → Rendimiento", "deja marcado «Usar la configuración de rendimiento recomendada» salvo que tengas tirones con la GPU."],
+          ["Privacidad → Protección contra rastreo", "«Estricta» = páginas más ligeras; si alguna web falla, vuelve a «Estándar»."],
+          ["General → Pestañas", "activa «Cerrar pestañas inactivas» si tienes poca RAM."],
+          ["Complementos", "cada complemento ocupa memoria: quita los que no uses a diario."],
+        ]}
+      />
+    </div>
+  );
+}
+
 export function SteamPage() {
   return (
     <div class="stack">
       <AppHero id="steam" name="Steam" icon={STEAM_ICON}
-        tagline="Steam no tiene opción para salir del todo al cerrar con la X: usa «Cerrar del todo» y deja de consumir RAM en la bandeja.">
+        tagline="Steam no tiene opción para salir del todo al cerrar con la X: activa «La X cierra Steam» o usa «Cerrar del todo».">
         <RunButton label="Cerrar del todo" run={async () => { await api.steamShutdown(); toast("Steam se está cerrando por completo", "ok"); }} />
         <RunButton label="Liberar RAM" run={async () => { await api.steamRestartWebhelper(); toast("Navegador de Steam reiniciado: RAM liberada", "ok"); }} />
         <RunButton label="Limpiar" run={() => clean("steam", "Steam")} />

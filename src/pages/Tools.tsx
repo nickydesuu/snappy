@@ -1,5 +1,5 @@
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { api, type BloatApp, type CleanCategory, type DnsProvider, type DriveResult } from "../api";
+import { api, type BloatApp, type CleanCategory, type DnsProvider, type RescueFix } from "../api";
 import { Icon, ICONS } from "../components/Icon";
 import { sysInfo, toast } from "../store";
 
@@ -181,49 +181,89 @@ export function CleanupPage() {
   );
 }
 
-export function MaintenancePage() {
-  const [drives, setDrives] = createSignal<DriveResult[]>([]);
-  const [repair, setRepair] = createSignal("");
-  const [defender, setDefender] = createSignal("");
+/** Icono de cada arreglo de Rescate. */
+const FIX_ICONS: Record<string, string> = {
+  network: "M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01",
+  bluetooth: "M7 7l10 10-5 4V3l5 4L7 17",
+  audio: "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11",
+  graphics: "M3 5h18v11H3zM8 20h8M12 16v4",
+  printer: "M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z",
+  start_menu: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
+  store: "M4 8h16l-1 12H5zM9 8V6a3 3 0 0 1 6 0v2",
+  windows_update: "M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5",
+  time: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  system_files: I.wrench,
+  disk: I.disk,
+  defender: I.shield,
+  drives: "M13 2L4 14h7l-1 8 9-12h-7z",
+  restore: ICONS.undo,
+};
+
+function FixTile(props: { fix: RescueFix }) {
+  const [busy, setBusy] = createSignal(false);
+  const [log, setLog] = createSignal("");
+  const [failed, setFailed] = createSignal(false);
+  const run = async () => {
+    setBusy(true);
+    setLog("");
+    try {
+      setLog(await api.rescueRun(props.fix.id));
+      setFailed(false);
+      toast(props.fix.reboot ? `${props.fix.name}: hecho. Reinicia el PC para terminar` : `${props.fix.name}: hecho`, "ok");
+    } catch (e) {
+      setLog(String(e));
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div class="card fix-tile" classList={{ working: busy(), done: !!log() && !failed() }}>
+      <div class="fix-head">
+        <span class="fix-icon"><Icon d={FIX_ICONS[props.fix.id] ?? I.wrench} size={20} /></span>
+        <h3>{props.fix.name}</h3>
+      </div>
+      <p>{props.fix.desc}</p>
+      <Show when={log()}><pre class="output" classList={{ bad: failed() }}>{log()}</pre></Show>
+      <div class="fix-foot">
+        <Show when={props.fix.reboot}><span class="fix-reboot">Requiere reiniciar</span></Show>
+        <button class="btn btn-accent" disabled={busy()} onClick={run}>
+          {busy() ? <><span class="spinner" /> Arreglando…</> : props.fix.id === "restore" ? "Abrir" : log() ? "Repetir" : "Arreglar"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function RescuePage() {
+  const [fixes, setFixes] = createSignal<RescueFix[]>([]);
+  onMount(async () => setFixes(await api.rescueList()));
+  const groups = () => [...new Set(fixes().map((f) => f.group))];
 
   return (
     <div class="stack">
-      <ToolCard
-        icon={I.disk}
-        title="Optimizar unidades"
-        desc="TRIM en SSD/NVMe (avisa al disco de qué bloques están libres) y desfragmentación solo en discos mecánicos."
-        action={<ActionButton label="Optimizar" busyLabel="Optimizando…" run={async () => setDrives(await api.optimizeDrives())} />}
-      >
-        <Show when={drives().length}>
-          <div class="result-list">
-            <For each={drives()}>
-              {(d) => <div>{d.letter}: · {d.media} · {d.action} · {d.ok ? "✓ hecho" : "✗ falló"}</div>}
-            </For>
-          </div>
-        </Show>
-      </ToolCard>
+      <section class="card rescue-hero">
+        <div class="rescue-hero-glow" />
+        <span class="rescue-kicker">¿Algo va mal?</span>
+        <h2>Elige lo que te pasa y Snappy lo arregla</h2>
+        <p>Son los arreglos que haría un técnico a mano. Ninguno borra tus archivos. Consejo: si no has reiniciado el PC hoy, prueba eso primero.</p>
+      </section>
 
-      <ToolCard
-        icon={I.wrench}
-        title="Reparar archivos de Windows"
-        desc="DISM repara la imagen del sistema y SFC sustituye archivos dañados. Tarda entre 5 y 20 minutos; puedes seguir usando Snappy."
-        action={<ActionButton label="Escanear y reparar" busyLabel="Reparando… (tarda)" run={async () => setRepair(await api.repairSystem())} />}
-      >
-        <Show when={repair()}><pre class="output">{repair()}</pre></Show>
-      </ToolCard>
-
-      <ToolCard
-        icon={I.shield}
-        title="Reparar Microsoft Defender"
-        desc="Limpia firmas dinámicas corruptas, actualiza firmas, restablece la app Seguridad de Windows e inicia el servicio."
-        action={<ActionButton label="Reparar" busyLabel="Reparando…" run={async () => setDefender(await api.fixDefender())} />}
-      >
-        <Show when={defender()}><pre class="output">{defender()}</pre></Show>
-      </ToolCard>
+      <For each={groups()}>
+        {(g) => (
+          <section class="rescue-group">
+            <h3 class="rescue-group-title">{g}</h3>
+            <div class="fix-grid">
+              <For each={fixes().filter((f) => f.group === g)}>{(f) => <FixTile fix={f} />}</For>
+            </div>
+          </section>
+        )}
+      </For>
 
       <ToolCard
         icon={I.chip}
-        title="Asistente de drivers de GPU"
+        title="Drivers de la tarjeta gráfica"
         desc="Snappy detecta tu gráfica y te lleva a la descarga oficial. Consejo: elige la instalación personalizada «solo driver» para evitar programas extra."
         action={null}
       >

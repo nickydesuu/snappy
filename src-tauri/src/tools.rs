@@ -1,10 +1,10 @@
-//! Herramientas bajo demanda (página «Mantenimiento»): no son tweaks
-//! on/off sino acciones que se ejecutan una vez.
+//! Herramientas bajo demanda (Limpieza, desinstalador, DNS, drivers e
+//! instalar apps): no son tweaks on/off sino acciones que se ejecutan una vez.
 
 use crate::error::{Result, SnappyError};
 use crate::registry::{self, Hive};
 use crate::system;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::fs;
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
@@ -89,11 +89,16 @@ fn category_paths(id: &str) -> Vec<(PathBuf, Option<&'static str>)> {
             (local.join(r"Vivaldi\User Data\Default\Code Cache"), None),
             (local.join(r"Vivaldi\User Data\Default\Service Worker\CacheStorage"), None),
         ],
+        "brave" => ["Cache", "Code Cache", r"Service Worker\CacheStorage", "GPUCache"]
+            .iter()
+            .map(|d| (local.join(r"BraveSoftware\Brave-Browser\User Data\Default").join(d), None))
+            .collect(),
+        "firefox" => fs::read_dir(local.join(r"Mozilla\Firefox\Profiles"))
+            .map(|rd| rd.flatten().flat_map(|e| [(e.path().join("cache2"), None), (e.path().join("startupCache"), None)]).collect())
+            .unwrap_or_default(),
         "browser_cache" => vec![
             (local.join(r"Google\Chrome\User Data\Default\Cache"), None),
             (local.join(r"Microsoft\Edge\User Data\Default\Cache"), None),
-            (local.join(r"BraveSoftware\Brave-Browser\User Data\Default\Cache"), None),
-            (local.join(r"Vivaldi\User Data\Default\Cache"), None),
         ],
         _ => vec![],
     }
@@ -119,7 +124,9 @@ const CATEGORIES: &[(&str, &str, &str, &str, bool)] = &[
     ("vscode", "apps", "VS Code", "Cachés y logs del editor.", true),
     ("vivaldi", "apps", "Vivaldi", "Caché web. Cierra Vivaldi antes. No borra historial ni contraseñas.", false),
     ("vivaldi_gpu", "apps", "Vivaldi (GPU)", "Shaders gráficos: arregla parpadeos; se regeneran solos.", false),
-    ("browser_cache", "apps", "Otros navegadores", "Chrome, Edge y Brave (perfil principal). No borra contraseñas.", false),
+    ("brave", "apps", "Brave", "Caché web y gráfica. Cierra Brave antes. No borra historial ni contraseñas.", false),
+    ("firefox", "apps", "Firefox", "Caché web de todos tus perfiles. Cierra Firefox antes. No borra historial ni contraseñas.", false),
+    ("browser_cache", "apps", "Chrome y Edge", "Caché del perfil principal. No borra contraseñas.", false),
 ];
 
 fn walk(dir: &Path, prefix: Option<&str>, f: &mut dyn FnMut(&Path, u64)) {
@@ -268,79 +275,6 @@ fn steam_orphans(steam: &Path) -> Vec<(PathBuf, Option<&'static str>)> {
     out
 }
 
-// ═════════════ Discos, sistema y Defender ═════════════
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DriveResult {
-    pub letter: String,
-    pub media: String,
-    pub action: String,
-    pub ok: bool,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "PascalCase")]
-struct DriveRow {
-    letter: String,
-    media: String,
-}
-
-/// TRIM en SSD/NVMe y desfragmentación en HDD (Optimize-Volume elige solo).
-pub async fn optimize_drives() -> Result<Vec<DriveResult>> {
-    let script = "$r=foreach($v in Get-Volume|Where-Object{$_.DriveType -eq 'Fixed' -and $_.DriveLetter}){\
-        $m='Desconocido';try{$p=Get-Partition -DriveLetter $v.DriveLetter|Get-Disk|Get-PhysicalDisk -ErrorAction Stop;$m=[string]$p.MediaType}catch{};\
-        [pscustomobject]@{Letter=[string]$v.DriveLetter;Media=$m}};ConvertTo-Json -InputObject @($r) -Compress";
-    let rows: Vec<DriveRow> = serde_json::from_str(system::ps_async(script).await?.trim())?;
-    let mut out = Vec::new();
-    for r in rows {
-        let ssd = r.media.eq_ignore_ascii_case("SSD") || r.media.eq_ignore_ascii_case("SCM");
-        let cmd = format!("Optimize-Volume -DriveLetter {} {}", r.letter, if ssd { "-ReTrim" } else { "" });
-        let ok = system::ps_async(&cmd).await.is_ok();
-        out.push(DriveResult {
-            letter: r.letter,
-            media: if ssd { "SSD".into() } else if r.media.eq_ignore_ascii_case("HDD") { "HDD".into() } else { r.media.clone() },
-            action: if ssd { "TRIM".into() } else { "Optimización".into() },
-            ok,
-        });
-    }
-    Ok(out)
-}
-
-/// Las últimas líneas útiles de una salida larga.
-fn tail(s: &str, n: usize) -> String {
-    let lines: Vec<&str> = s.lines().map(str::trim).filter(|l| !l.is_empty() && !l.contains('%')).collect();
-    lines[lines.len().saturating_sub(n)..].join("\n")
-}
-
-/// DISM repara la imagen de Windows y después SFC repara los archivos.
-pub async fn repair_system() -> Result<String> {
-    let dism = system::run_hidden("DISM.exe", &["/Online", "/Cleanup-Image", "/RestoreHealth"])
-        .await
-        .unwrap_or_else(|e| e.to_string());
-    let sfc = system::run_hidden("sfc.exe", &["/scannow"]).await.unwrap_or_else(|e| e.to_string());
-    Ok(format!("DISM:\n{}\n\nSFC:\n{}", tail(&dism, 2), tail(&sfc, 3)))
-}
-
-/// Reparaciones habituales de Microsoft Defender.
-pub async fn fix_defender() -> Result<String> {
-    let mp = r"C:\Program Files\Windows Defender\MpCmdRun.exe";
-    let mut log = Vec::new();
-    if Path::new(mp).exists() {
-        let r1 = system::run_hidden(mp, &["-RemoveDefinitions", "-DynamicSignatures"]).await;
-        log.push(format!("Firmas dinámicas: {}", if r1.is_ok() { "limpiadas" } else { "sin cambios" }));
-        let r2 = system::run_hidden(mp, &["-SignatureUpdate"]).await;
-        log.push(format!("Actualizar firmas: {}", if r2.is_ok() { "OK" } else { "falló (¿sin Internet?)" }));
-    } else {
-        log.push("Defender no está instalado o lo sustituye otro antivirus".into());
-    }
-    let r3 = system::ps_async("Get-AppxPackage Microsoft.SecHealthUI -AllUsers | Reset-AppxPackage").await;
-    log.push(format!("App Seguridad de Windows: {}", if r3.is_ok() { "restablecida" } else { "no se pudo restablecer" }));
-    let r4 = system::run_hidden("sc.exe", &["start", "WinDefend"]).await;
-    log.push(format!("Servicio WinDefend: {}", if r4.is_ok() { "iniciado" } else { "ya estaba en marcha" }));
-    Ok(log.join("\n"))
-}
-
 // ═════════════ Drivers de GPU ═════════════
 
 pub fn driver_page(vendor: &str) -> Result<()> {
@@ -487,13 +421,38 @@ pub async fn dns_set(id: String) -> Result<()> {
 // ═════════════ Instalar apps (winget) ═════════════
 
 /// Apps que Snappy sabe instalar: id → (nombre, id de winget).
-const INSTALLABLE: &[(&str, &str, &str)] = &[("vivaldi", "Vivaldi", "Vivaldi.Vivaldi"), ("steam", "Steam", "Valve.Steam")];
+const INSTALLABLE: &[(&str, &str, &str)] = &[
+    ("vivaldi", "Vivaldi", "Vivaldi.Vivaldi"),
+    ("brave", "Brave", "Brave.Brave"),
+    ("firefox", "Firefox", "Mozilla.Firefox.es-ES"),
+    ("steam", "Steam", "Valve.Steam"),
+    // Barra de tareas totalmente transparente (Windows no lo permite sin una app).
+    ("translucenttb", "TranslucentTB", "CharlesMilette.TranslucentTB"),
+];
+
+fn package(id: &str) -> Result<(&'static str, &'static str)> {
+    INSTALLABLE
+        .iter()
+        .find(|a| a.0 == id)
+        .map(|a| (a.1, a.2))
+        .ok_or_else(|| SnappyError::Command("App desconocida".into()))
+}
+
+/// ¿Existe el ejecutable en Archivos de programa o en %LOCALAPPDATA%?
+fn exe_in(rel: &str) -> bool {
+    [env_path("ProgramFiles"), env_path("ProgramFiles(x86)"), env_path("LOCALAPPDATA")]
+        .into_iter()
+        .flatten()
+        .any(|base| base.join(rel).exists())
+}
 
 pub fn app_installed(id: &str) -> bool {
     match id {
-        "vivaldi" => env_path("LOCALAPPDATA").is_some_and(|l| l.join(r"Vivaldi\Application\vivaldi.exe").exists())
-            || Path::new(r"C:\Program Files\Vivaldi\Application\vivaldi.exe").exists(),
+        "vivaldi" => exe_in(r"Vivaldi\Application\vivaldi.exe"),
+        "brave" => exe_in(r"BraveSoftware\Brave-Browser\Application\brave.exe"),
+        "firefox" => exe_in(r"Mozilla Firefox\firefox.exe"),
         "steam" => steam_path().is_some(),
+        "translucenttb" => system::ps("if (Get-AppxPackage *TranslucentTB*) { 'si' }").is_ok_and(|o| o.contains("si")),
         _ => false,
     }
 }
@@ -501,10 +460,7 @@ pub fn app_installed(id: &str) -> bool {
 /// Descarga e instala (o actualiza) la app con winget: bajado de la fuente
 /// oficial y con el hash verificado por Windows.
 pub async fn install_app(id: String) -> Result<String> {
-    let &(_, name, pkg) = INSTALLABLE
-        .iter()
-        .find(|a| a.0 == id)
-        .ok_or_else(|| SnappyError::Command("App desconocida".into()))?;
+    let (name, pkg) = package(&id)?;
     let common = ["--id", pkg, "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
     let verb = if app_installed(&id) { "upgrade" } else { "install" };
     let mut args = vec![verb];
@@ -515,4 +471,10 @@ pub async fn install_app(id: String) -> Result<String> {
         Err(e) if verb == "upgrade" => Ok(format!("{name} ya está al día ({e})").chars().take(80).collect()),
         Err(e) => Err(e),
     }
+}
+
+pub async fn uninstall_app(id: String) -> Result<String> {
+    let (name, pkg) = package(&id)?;
+    system::run_hidden("winget.exe", &["uninstall", "--id", pkg, "-e", "--silent", "--disable-interactivity"]).await?;
+    Ok(format!("{name} desinstalado"))
 }

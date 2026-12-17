@@ -54,10 +54,12 @@ export const SECTIONS: Section[] = [
   { id: "monitor", label: "Monitor", subtitle: "CPU, GPU, RAM y temperatura en tiempo real · Alt+H para el overlay", group: "gaming" },
 
   { id: "vivaldi", label: "Vivaldi", subtitle: "Navegador al máximo: memoria, procesos, flags e interfaz", group: "apps", category: "vivaldi" },
-  { id: "steam", label: "Steam", subtitle: "Cliente de Steam ligero: arranque, prioridad, limpieza y ajustes", group: "apps", category: "steam" },
+  { id: "brave", label: "Brave", subtitle: "Brave ligero y limpio: sin cripto, sin IA y con flags de rendimiento", group: "apps", category: "brave" },
+  { id: "firefox", label: "Firefox", subtitle: "Firefox rápido, fluido y sin anuncios ni tareas de fondo", group: "apps", category: "firefox" },
+  { id: "steam", label: "Steam", subtitle: "Cliente de Steam ligero: arranque, cierre total, descargas y limpieza", group: "apps", category: "steam" },
 
   { id: "cleanup", label: "Limpieza", subtitle: "Libera espacio de Windows y de tus apps en un clic", group: "tools" },
-  { id: "maintenance", label: "Mantenimiento", subtitle: "Discos, reparación del sistema, Defender y drivers", group: "tools" },
+  { id: "rescue", label: "Rescate", subtitle: "Arreglos de un clic para los problemas más comunes de Windows 11", group: "tools" },
   { id: "debloat", label: "Desinstalar apps", subtitle: "Quita las apps preinstaladas que no usas", group: "tools" },
   { id: "backups", label: "Copias", subtitle: "Punto de restauración y deshacer cambios", group: "tools" },
 

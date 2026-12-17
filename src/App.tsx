@@ -10,14 +10,15 @@ import { RunPanel } from "./components/RunPanel";
 import { Sidebar } from "./components/Sidebar";
 import { Splash } from "./components/Splash";
 import { TitleBar } from "./components/TitleBar";
-import { SteamPage, VivaldiPage } from "./pages/Apps";
+import { TaskbarGlass } from "./components/TaskbarGlass";
+import { BravePage, FirefoxPage, SteamPage, VivaldiPage } from "./pages/Apps";
 import { BenchmarkPage } from "./pages/Bench";
 import { GameProfiles } from "./pages/Games";
 import { MonitorPage, Overlay } from "./pages/Monitor";
 import { BackupsPage, HomePage, PageHeader } from "./pages/Pages";
 import { ModesPage } from "./pages/Profiles";
 import { SettingsPage } from "./pages/Settings";
-import { CleanupPage, DebloatPage, DnsCard, MaintenancePage } from "./pages/Tools";
+import { CleanupPage, DebloatPage, DnsCard, RescuePage } from "./pages/Tools";
 import { groupOf, sectionById } from "./sections";
 import { goTo, page, paletteOpen, refreshAll, setPaletteOpen, setStatus, toast } from "./store";
 import { checkForUpdates } from "./updater";
@@ -90,6 +91,9 @@ function MainApp() {
                   <Match when={s.id === "appearance"}>
                     <div class="stack"><PalettePicker /><PackPage section={s} /></div>
                   </Match>
+                  <Match when={s.id === "taskbar"}>
+                    <div class="stack"><TaskbarGlass /><PackPage section={s} /></div>
+                  </Match>
                   <Match when={s.id === "network"}>
                     <div class="stack"><DnsCard /><PackPage section={s} /></div>
                   </Match>
@@ -97,11 +101,13 @@ function MainApp() {
                     <div class="stack"><GameProfiles /><PackPage section={s} /></div>
                   </Match>
                   <Match when={s.id === "vivaldi"}><VivaldiPage /></Match>
+                  <Match when={s.id === "brave"}><BravePage /></Match>
+                  <Match when={s.id === "firefox"}><FirefoxPage /></Match>
                   <Match when={s.id === "steam"}><SteamPage /></Match>
                   <Match when={s.id === "benchmark"}><BenchmarkPage /></Match>
                   <Match when={s.id === "monitor"}><MonitorPage /></Match>
                   <Match when={s.id === "cleanup"}><CleanupPage /></Match>
-                  <Match when={s.id === "maintenance"}><MaintenancePage /></Match>
+                  <Match when={s.id === "rescue"}><RescuePage /></Match>
                   <Match when={s.id === "debloat"}><DebloatPage /></Match>
                   <Match when={s.id === "backups"}><BackupsPage /></Match>
                   <Match when={s.id === "settings"}><SettingsPage /></Match>
