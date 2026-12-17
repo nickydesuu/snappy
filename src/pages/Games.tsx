@@ -1,15 +1,28 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { createStore } from "solid-js/store";
-import { api, type GameStatus } from "../api";
+import { api, type GamePreset, type GameStatus } from "../api";
 import { toast } from "../store";
+
+/** Perfil que coincide con estas elecciones (las opciones que no nombra dan igual). */
+const matchPreset = (g: GameStatus, ch: Record<string, string>): GamePreset | undefined =>
+  g.presets.find((p) => Object.entries(p.choices).every(([o, c]) => (ch[o] ?? "keep") === c));
 
 /** Estado legible de un juego a partir de lo que hay en su archivo. */
 function gameState(g: GameStatus): { label: string; tone: "off" | "idle" | "ok" } {
   if (!g.detected) return { label: "No instalado", tone: "off" };
-  const changed = Object.values(g.current).filter((c) => c !== "keep").length;
-  if (!changed) return { label: "Sin optimizar", tone: "idle" };
-  return { label: changed === g.options.length ? "Optimizado" : `${changed} de ${g.options.length} ajustes`, tone: "ok" };
+  const preset = matchPreset(g, g.current);
+  if (preset) return { label: `Perfil ${preset.label}`, tone: "ok" };
+  const changed = Object.values(g.current).some((c) => c !== "keep");
+  return changed ? { label: "Personalizado", tone: "ok" } : { label: "Sin optimizar", tone: "idle" };
 }
+
+const PRESET_DESC: Record<string, string> = {
+  quality: "Máxima calidad visual: para PCs potentes o para hacer capturas.",
+  balanced: "Buen aspecto con FPS estables: lo recomendado para la mayoría.",
+  performance: "Máximos FPS y mínima latencia: lo que se usa en competitivo.",
+  nohesi: "Para servidores de No Hesi con mucho tráfico: reflejos y sombras ligeros, sin humo en los retrovisores.",
+  custom: "Tus propios ajustes: cambia lo que quieras en las opciones de abajo.",
+};
 
 /** Iniciales con degradado: sin logos de terceros. */
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -17,8 +30,20 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").s
 function GameModal(props: { game: GameStatus; onClose: () => void; reload: () => void }) {
   const g = () => props.game;
   const [choices, setChoices] = createStore<Record<string, string>>({ ...g().current });
+  // «Personalizado» manda en cuanto tocas una opción a mano.
+  const [custom, setCustom] = createSignal(!matchPreset(g(), g().current));
+  const active = () => (custom() ? "custom" : matchPreset(g(), choices)?.id ?? "custom");
   const [readOnly, setReadOnly] = createSignal(g().readOnly);
   const [busy, setBusy] = createSignal(false);
+
+  const pickPreset = (p: GamePreset) => {
+    setChoices({ ...p.choices });
+    setCustom(false);
+  };
+  const pickOption = (option: string, choice: string) => {
+    setChoices(option, choice);
+    setCustom(true);
+  };
 
   const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
   onMount(() => window.addEventListener("keydown", onKey));
@@ -47,14 +72,17 @@ function GameModal(props: { game: GameStatus; onClose: () => void; reload: () =>
           <button class="modal-x" aria-label="Cerrar" onClick={props.onClose}>×</button>
         </header>
 
-        <Show when={Object.keys(g().presets).length}>
-          <div class="presets">
-            <span class="muted">Presets:</span>
-            <For each={Object.entries(g().presets)}>
-              {([name, preset]) => <button class="chip" onClick={() => setChoices({ ...choices, ...preset })}>{name}</button>}
+        <section class="profile-pick">
+          <div class="profile-seg">
+            <For each={g().presets}>
+              {(p) => (
+                <button classList={{ active: active() === p.id }} onClick={() => pickPreset(p)}>{p.label}</button>
+              )}
             </For>
+            <button classList={{ active: active() === "custom" }} onClick={() => setCustom(true)}>Personalizado</button>
           </div>
-        </Show>
+          <p>{PRESET_DESC[active()] ?? PRESET_DESC.custom}</p>
+        </section>
 
         <div class="options">
           <For each={g().options}>
@@ -67,7 +95,7 @@ function GameModal(props: { game: GameStatus; onClose: () => void; reload: () =>
                 <div class="segmented">
                   <For each={o.choices}>
                     {(c) => (
-                      <button classList={{ active: (choices[o.id] ?? "keep") === c.id }} onClick={() => setChoices(o.id, c.id)}>
+                      <button classList={{ active: (choices[o.id] ?? "keep") === c.id }} onClick={() => pickOption(o.id, c.id)}>
                         {c.label}
                       </button>
                     )}
@@ -78,7 +106,7 @@ function GameModal(props: { game: GameStatus; onClose: () => void; reload: () =>
           </For>
         </div>
 
-        <footer class="tool-footer">
+        <footer class="tool-footer game-modal-foot">
           <label class="inline-check">
             <input type="checkbox" checked={readOnly()} onChange={(e) => setReadOnly(e.currentTarget.checked)} />
             Solo lectura (el juego no podrá cambiarlo)

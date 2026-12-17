@@ -45,7 +45,16 @@ struct GameDef {
     #[serde(default)]
     companions: Vec<Companion>,
     #[serde(default)]
-    presets: HashMap<String, HashMap<String, String>>,
+    presets: Vec<Preset>,
+}
+
+/// Perfil automático (Calidad, Equilibrado, Rendimiento...): opción → elección.
+/// Las opciones que no nombra se quedan como las tenga el usuario.
+#[derive(Deserialize, Serialize, Clone)]
+pub struct Preset {
+    pub id: String,
+    pub label: String,
+    pub choices: HashMap<String, String>,
 }
 
 /// Programa que acompaña al juego (p. ej. Content Manager): se detecta por su carpeta.
@@ -258,7 +267,7 @@ pub struct GameStatus {
     pub options: Vec<GameOption>,
     /// Opción → elección que coincide ahora mismo con el archivo.
     pub current: HashMap<String, String>,
-    pub presets: HashMap<String, HashMap<String, String>>,
+    pub presets: Vec<Preset>,
     pub has_backup: bool,
     pub read_only: bool,
     /// Programas asociados que tienes instalados.
@@ -392,6 +401,15 @@ mod t {
 
     #[test]
     fn games_json_parses() {
-        assert!(defs().len() >= 4);
+        assert!(defs().len() >= 6);
+        for d in defs() {
+            assert!(d.presets.len() >= 3, "{} sin perfiles", d.id);
+            for p in &d.presets {
+                for (o, c) in &p.choices {
+                    let opt = d.options.iter().find(|x| &x.id == o).unwrap_or_else(|| panic!("{}/{}: {o}", d.id, p.id));
+                    assert!(opt.choices.iter().any(|x| &x.id == c), "{}/{}: {o}={c}", d.id, p.id);
+                }
+            }
+        }
     }
 }

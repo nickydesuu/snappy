@@ -3,42 +3,275 @@
     "id": "assettocorsa",
     "name": "Assetto Corsa",
     "format": "ini",
-    "config": ["%DOCUMENTS%\\Assetto Corsa\\cfg\\video.ini"],
+    "config": [
+      "%DOCUMENTS%\\Assetto Corsa\\cfg\\video.ini"
+    ],
     "companions": [
       { "name": "Content Manager", "path": "%LOCALAPPDATA%\\AcTools Content Manager" },
       { "name": "Custom Shaders Patch", "path": "%STEAM%\\steamapps\\common\\assettocorsa\\extension" }
     ],
     "options": [
       {
-        "id": "graphics",
-        "label": "Gráficos",
-        "description": "No Hesi: pensado para servidores con mucho tráfico (reflejos y sombras ligeros, sin humo en retrovisores). Máx. FPS: todo al mínimo y sin postprocesado.",
+        "id": "world",
+        "label": "Detalle del mundo",
+        "description": "Objetos, público y vegetación alrededor del circuito. Es lo que más CPU gasta con mucho tráfico.",
+        "template": [
+          ["ASSETTOCORSA", "WORLD_DETAIL", "{v}"]
+        ],
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "nohesi", "label": "No Hesi", "writes": [
-            ["VIDEO", "SHADOW_MAP_SIZE", "2048"],
-            ["CUBEMAP", "FACES_PER_FRAME", "1"],
-            ["CUBEMAP", "SIZE", "512"],
-            ["CUBEMAP", "FARPLANE", "500"],
-            ["MIRROR", "HQ", "0"],
-            ["EFFECTS", "MOTION_BLUR", "0"],
-            ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"],
-            ["EFFECTS", "SMOKE", "1"],
-            ["POST_PROCESS", "DOF", "0"],
-            ["POST_PROCESS", "HEAT_SHIMMER", "0"],
-            ["POST_PROCESS", "RAYS_OF_GOD", "0"]
-          ] },
-          { "id": "maxfps", "label": "Máx. FPS", "writes": [
-            ["VIDEO", "SHADOW_MAP_SIZE", "1024"],
-            ["CUBEMAP", "FACES_PER_FRAME", "1"],
-            ["CUBEMAP", "SIZE", "256"],
-            ["CUBEMAP", "FARPLANE", "300"],
-            ["MIRROR", "HQ", "0"],
-            ["EFFECTS", "MOTION_BLUR", "0"],
-            ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"],
-            ["EFFECTS", "SMOKE", "0"],
-            ["POST_PROCESS", "ENABLED", "0"]
-          ] }
+          {
+            "id": "0",
+            "label": "Mínimo",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "2",
+            "label": "Medio",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "4",
+            "label": "Alto",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "5",
+            "label": "Máximo",
+            "vars": { "v": "5" }
+          }
+        ]
+      },
+      {
+        "id": "shadows",
+        "label": "Sombras",
+        "description": "Resolución del mapa de sombras.",
+        "template": [
+          ["VIDEO", "SHADOW_MAP_SIZE", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1024",
+            "label": "Baja",
+            "vars": { "v": "1024" }
+          },
+          {
+            "id": "2048",
+            "label": "Media",
+            "vars": { "v": "2048" }
+          },
+          {
+            "id": "4096",
+            "label": "Alta",
+            "vars": { "v": "4096" }
+          }
+        ]
+      },
+      {
+        "id": "reflections",
+        "label": "Reflejos",
+        "description": "Reflejos de la carrocería (cubemap): tamaño, caras por frame y distancia.",
+        "template": [
+          ["CUBEMAP", "SIZE", "{size}"],
+          ["CUBEMAP", "FACES_PER_FRAME", "{faces}"],
+          ["CUBEMAP", "FARPLANE", "{far}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "low",
+            "label": "Bajos",
+            "vars": { "size": "256", "faces": "1", "far": "300" }
+          },
+          {
+            "id": "mid",
+            "label": "Medios",
+            "vars": { "size": "512", "faces": "1", "far": "500" }
+          },
+          {
+            "id": "high",
+            "label": "Altos",
+            "vars": { "size": "1024", "faces": "2", "far": "1000" }
+          },
+          {
+            "id": "ultra",
+            "label": "Ultra",
+            "vars": { "size": "2048", "faces": "6", "far": "2000" }
+          }
+        ]
+      },
+      {
+        "id": "mirror",
+        "label": "Retrovisores",
+        "description": "Alta calidad en los espejos: cuesta bastantes FPS.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["MIRROR", "HQ", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["MIRROR", "HQ", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "smoke",
+        "label": "Humo",
+        "description": "Humo de las ruedas y si se ve en los retrovisores.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Sin humo",
+            "writes": [
+              ["EFFECTS", "SMOKE", "0"],
+              ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"]
+            ]
+          },
+          {
+            "id": "light",
+            "label": "Ligero",
+            "writes": [
+              ["EFFECTS", "SMOKE", "1"],
+              ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"]
+            ]
+          },
+          {
+            "id": "full",
+            "label": "Completo",
+            "writes": [
+              ["EFFECTS", "SMOKE", "3"],
+              ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "motionblur",
+        "label": "Desenfoque de movimiento",
+        "description": "Apagado: imagen más nítida y más FPS.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["EFFECTS", "MOTION_BLUR", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["EFFECTS", "MOTION_BLUR", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "post",
+        "label": "Postprocesado",
+        "description": "Efectos de cámara: profundidad de campo, calor del asfalto y rayos de sol.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Apagado",
+            "writes": [
+              ["POST_PROCESS", "ENABLED", "0"]
+            ]
+          },
+          {
+            "id": "light",
+            "label": "Ligero",
+            "writes": [
+              ["POST_PROCESS", "ENABLED", "1"],
+              ["POST_PROCESS", "DOF", "0"],
+              ["POST_PROCESS", "HEAT_SHIMMER", "0"],
+              ["POST_PROCESS", "RAYS_OF_GOD", "0"]
+            ]
+          },
+          {
+            "id": "full",
+            "label": "Completo",
+            "writes": [
+              ["POST_PROCESS", "ENABLED", "1"],
+              ["POST_PROCESS", "DOF", "1"],
+              ["POST_PROCESS", "HEAT_SHIMMER", "1"],
+              ["POST_PROCESS", "RAYS_OF_GOD", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing (MSAA)",
+        "description": "Suaviza los bordes. 2x es casi igual de nítido y mucho más ligero que 4x u 8x.",
+        "template": [
+          ["VIDEO", "AASAMPLES", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1",
+            "label": "Desactivado",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "2x",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "4",
+            "label": "4x",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "8",
+            "label": "8x",
+            "vars": { "v": "8" }
+          }
+        ]
+      },
+      {
+        "id": "aniso",
+        "label": "Filtrado anisotrópico",
+        "description": "Nitidez de las texturas del asfalto a lo lejos. Cuesta muy poco.",
+        "template": [
+          ["VIDEO", "ANISOTROPIC", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "2",
+            "label": "2x",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "4",
+            "label": "4x",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "8",
+            "label": "8x",
+            "vars": { "v": "8" }
+          },
+          {
+            "id": "16",
+            "label": "16x",
+            "vars": { "v": "16" }
+          }
         ]
       },
       {
@@ -47,16 +280,20 @@
         "description": "Desactivado = menos input lag al volante.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["VIDEO", "VSYNC", "0"]] }
-        ]
-      },
-      {
-        "id": "aa",
-        "label": "Antialiasing",
-        "description": "MSAA 2x y filtrado 8x: casi igual de nítido y bastante más ligero que 4x/16x.",
-        "choices": [
-          { "id": "keep", "label": "Sin cambios" },
-          { "id": "light", "label": "Ligero", "writes": [["VIDEO", "AASAMPLES", "2"], ["VIDEO", "ANISOTROPIC", "8"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["VIDEO", "VSYNC", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["VIDEO", "VSYNC", "1"]
+            ]
+          }
         ]
       },
       {
@@ -65,64 +302,442 @@
         "description": "Pantalla completa exclusiva: menos latencia que en ventana.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "fullscreen", "label": "Pantalla completa", "writes": [["VIDEO", "FULLSCREEN", "1"]] }
+          {
+            "id": "fullscreen",
+            "label": "Pantalla completa",
+            "writes": [
+              ["VIDEO", "FULLSCREEN", "1"]
+            ]
+          },
+          {
+            "id": "window",
+            "label": "Ventana",
+            "writes": [
+              ["VIDEO", "FULLSCREEN", "0"]
+            ]
+          }
         ]
       }
     ],
-    "presets": {
-      "No Hesi": { "graphics": "nohesi", "vsync": "off" },
-      "Máx. FPS": { "graphics": "maxfps", "vsync": "off", "aa": "light" }
-    }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "world": "5", "shadows": "4096", "reflections": "ultra", "mirror": "on", "smoke": "full", "post": "full", "aa": "4", "aniso": "16" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "world": "4", "shadows": "2048", "reflections": "mid", "mirror": "off", "smoke": "light", "motionblur": "off", "post": "light", "aa": "2", "aniso": "8", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "world": "2", "shadows": "1024", "reflections": "low", "mirror": "off", "smoke": "off", "motionblur": "off", "post": "off", "aa": "2", "aniso": "4", "vsync": "off", "fullscreen": "fullscreen" }
+      },
+      {
+        "id": "nohesi",
+        "label": "No Hesi",
+        "choices": { "world": "2", "shadows": "2048", "reflections": "mid", "mirror": "off", "smoke": "light", "motionblur": "off", "post": "light", "aa": "2", "aniso": "8", "vsync": "off" }
+      }
+    ]
   },
   {
     "id": "fortnite",
     "name": "Fortnite",
     "format": "ini",
-    "config": ["%LOCALAPPDATA%\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"],
+    "config": [
+      "%LOCALAPPDATA%\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"
+    ],
     "options": [
       {
         "id": "render",
         "label": "Modo de renderizado",
-        "description": "Modo Rendimiento = máximo FPS con gráficos simplificados (el que usan los pros).",
+        "description": "Rendimiento = máximos FPS con gráficos simplificados (el que usan los pros). DirectX 12 = mejor aspecto.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "performance", "label": "Rendimiento", "writes": [["D3DRHIPreference", "PreferredRHI", "dx11"], ["D3DRHIPreference", "PreferredFeatureLevel", "es31"]] },
-          { "id": "dx12", "label": "DirectX 12", "writes": [["D3DRHIPreference", "PreferredRHI", "dx12"], ["D3DRHIPreference", "PreferredFeatureLevel", "sm6"]] },
-          { "id": "dx11", "label": "DirectX 11", "writes": [["D3DRHIPreference", "PreferredRHI", "dx11"], ["D3DRHIPreference", "PreferredFeatureLevel", "sm5"]] }
+          {
+            "id": "performance",
+            "label": "Rendimiento",
+            "writes": [
+              ["D3DRHIPreference", "PreferredRHI", "dx11"],
+              ["D3DRHIPreference", "PreferredFeatureLevel", "es31"]
+            ]
+          },
+          {
+            "id": "dx12",
+            "label": "DirectX 12",
+            "writes": [
+              ["D3DRHIPreference", "PreferredRHI", "dx12"],
+              ["D3DRHIPreference", "PreferredFeatureLevel", "sm6"]
+            ]
+          },
+          {
+            "id": "dx11",
+            "label": "DirectX 11",
+            "writes": [
+              ["D3DRHIPreference", "PreferredRHI", "dx11"],
+              ["D3DRHIPreference", "PreferredFeatureLevel", "sm5"]
+            ]
+          }
         ]
       },
       {
         "id": "fps",
         "label": "Límite de FPS",
         "description": "Ponlo en la frecuencia de tu monitor o un poco por encima.",
-        "template": [["/Script/FortniteGame.FortGameUserSettings", "FrameRateLimit", "{fps}"]],
+        "template": [
+          ["/Script/FortniteGame.FortGameUserSettings", "FrameRateLimit", "{v}"]
+        ],
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "60", "label": "60", "vars": { "fps": "60.000000" } },
-          { "id": "144", "label": "144", "vars": { "fps": "144.000000" } },
-          { "id": "165", "label": "165", "vars": { "fps": "165.000000" } },
-          { "id": "240", "label": "240", "vars": { "fps": "240.000000" } },
-          { "id": "360", "label": "360", "vars": { "fps": "360.000000" } },
-          { "id": "unlimited", "label": "Ilimitado", "vars": { "fps": "0.000000" } }
+          {
+            "id": "60",
+            "label": "60",
+            "vars": { "v": "60.000000" }
+          },
+          {
+            "id": "120",
+            "label": "120",
+            "vars": { "v": "120.000000" }
+          },
+          {
+            "id": "144",
+            "label": "144",
+            "vars": { "v": "144.000000" }
+          },
+          {
+            "id": "165",
+            "label": "165",
+            "vars": { "v": "165.000000" }
+          },
+          {
+            "id": "240",
+            "label": "240",
+            "vars": { "v": "240.000000" }
+          },
+          {
+            "id": "360",
+            "label": "360",
+            "vars": { "v": "360.000000" }
+          },
+          {
+            "id": "unlimited",
+            "label": "Ilimitado",
+            "vars": { "v": "0.000000" }
+          }
         ]
       },
       {
-        "id": "visuals",
-        "label": "Efectos",
-        "description": "Competitivo: sin desenfoque de movimiento, sin hierba, sin ray tracing y sombras/efectos al mínimo para ver mejor a los rivales.",
+        "id": "res3d",
+        "label": "Resolución 3D",
+        "description": "Porcentaje de tu resolución al que se dibuja el juego. Bajarlo da muchos FPS pero se ve más borroso.",
+        "template": [
+          ["ScalabilityGroups", "sg.ResolutionQuality", "{v}"]
+        ],
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "competitive", "label": "Competitivo", "writes": [
-            ["/Script/FortniteGame.FortGameUserSettings", "bMotionBlur", "False"],
-            ["/Script/FortniteGame.FortGameUserSettings", "bShowGrass", "False"],
-            ["/Script/FortniteGame.FortGameUserSettings", "bRayTracing", "False"],
-            ["ScalabilityGroups", "sg.ShadowQuality", "0"],
-            ["ScalabilityGroups", "sg.PostProcessQuality", "0"],
-            ["ScalabilityGroups", "sg.EffectsQuality", "0"],
-            ["ScalabilityGroups", "sg.FoliageQuality", "0"],
-            ["ScalabilityGroups", "sg.GlobalIlluminationQuality", "0"],
-            ["ScalabilityGroups", "sg.ReflectionQuality", "0"]
-          ] }
+          {
+            "id": "100",
+            "label": "100 %",
+            "vars": { "v": "100" }
+          },
+          {
+            "id": "85",
+            "label": "85 %",
+            "vars": { "v": "85" }
+          },
+          {
+            "id": "75",
+            "label": "75 %",
+            "vars": { "v": "75" }
+          },
+          {
+            "id": "66",
+            "label": "66 %",
+            "vars": { "v": "66" }
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "label": "Distancia de visión",
+        "description": "Hasta dónde se dibujan edificios y objetos.",
+        "template": [
+          ["ScalabilityGroups", "sg.ViewDistanceQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épica",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "shadows",
+        "label": "Sombras",
+        "description": "Desactivadas = el mayor salto de FPS.",
+        "template": [
+          ["ScalabilityGroups", "sg.ShadowQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivadas",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Medias",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Altas",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épicas",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "textures",
+        "label": "Texturas",
+        "description": "Gasta VRAM, no FPS: súbelas si tu gráfica tiene memoria de sobra.",
+        "template": [
+          ["ScalabilityGroups", "sg.TextureQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épica",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "effects",
+        "label": "Efectos",
+        "description": "Explosiones, humo y partículas.",
+        "template": [
+          ["ScalabilityGroups", "sg.EffectsQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épica",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "post",
+        "label": "Postprocesado",
+        "description": "Bloom, desenfoques y corrección de color.",
+        "template": [
+          ["ScalabilityGroups", "sg.PostProcessQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épica",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing",
+        "description": "Suaviza los bordes. En competitivo mucha gente lo quita para ver más nítido.",
+        "template": [
+          ["ScalabilityGroups", "sg.AntiAliasingQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivado",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Medio",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alto",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épico",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "lumen",
+        "label": "Iluminación global y reflejos (Lumen)",
+        "description": "La iluminación realista de DirectX 12. Es lo más pesado del juego.",
+        "template": [
+          ["/Script/FortniteGame.FortGameUserSettings", "DesiredGlobalIlluminationQuality", "{v}"],
+          ["/Script/FortniteGame.FortGameUserSettings", "DesiredReflectionQuality", "{v}"],
+          ["ScalabilityGroups", "sg.GlobalIlluminationQuality", "{v}"],
+          ["ScalabilityGroups", "sg.ReflectionQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivada",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Épica",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "nanite",
+        "label": "Geometría virtualizada (Nanite)",
+        "description": "Más detalle en los modelos en DirectX 12, a cambio de bastante GPU.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bUseNanite", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bUseNanite", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grass",
+        "label": "Hierba",
+        "description": "Sin hierba se ve antes a los rivales tumbados.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bShowGrass", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bShowGrass", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "motionblur",
+        "label": "Desenfoque de movimiento",
+        "description": "Apagado: imagen más nítida al girar.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bMotionBlur", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bMotionBlur", "True"]
+            ]
+          }
         ]
       },
       {
@@ -131,7 +746,68 @@
         "description": "Desactivado = menos input lag.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["/Script/FortniteGame.FortGameUserSettings", "bUseVSync", "False"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bUseVSync", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bUseVSync", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mouseaccel",
+        "label": "Aceleración del ratón",
+        "description": "Desactivada: la puntería depende solo de cuánto mueves el ratón.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bDisableMouseAcceleration", "True"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "bDisableMouseAcceleration", "False"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fullscreen",
+        "label": "Modo de pantalla",
+        "description": "Pantalla completa = menos latencia. Ventana sin bordes = cambiar de app más rápido.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "fullscreen",
+            "label": "Pantalla completa",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "FullscreenMode", "0"],
+              ["/Script/FortniteGame.FortGameUserSettings", "LastConfirmedFullscreenMode", "0"],
+              ["/Script/FortniteGame.FortGameUserSettings", "PreferredFullscreenMode", "0"]
+            ]
+          },
+          {
+            "id": "borderless",
+            "label": "Sin bordes",
+            "writes": [
+              ["/Script/FortniteGame.FortGameUserSettings", "FullscreenMode", "1"],
+              ["/Script/FortniteGame.FortGameUserSettings", "LastConfirmedFullscreenMode", "1"],
+              ["/Script/FortniteGame.FortGameUserSettings", "PreferredFullscreenMode", "1"]
+            ]
+          }
         ]
       },
       {
@@ -154,43 +830,217 @@
           ["/Script/FortniteGame.FortGameUserSettings", "PreferredFullscreenMode", "0"]
         ],
         "choices": [
-          { "id": "keep", "label": "Nativa" },
-          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
-          { "id": "1750x1080", "label": "1750×1080", "vars": { "w": "1750", "h": "1080" } },
-          { "id": "1680x1050", "label": "1680×1050", "vars": { "w": "1680", "h": "1050" } },
-          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } },
-          { "id": "1280x960", "label": "1280×960", "vars": { "w": "1280", "h": "960" } }
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1920x1080",
+            "label": "1920×1080",
+            "vars": { "w": "1920", "h": "1080" }
+          },
+          {
+            "id": "1750x1080",
+            "label": "1750×1080",
+            "vars": { "w": "1750", "h": "1080" }
+          },
+          {
+            "id": "1680x1050",
+            "label": "1680×1050",
+            "vars": { "w": "1680", "h": "1050" }
+          },
+          {
+            "id": "1440x1080",
+            "label": "1440×1080",
+            "vars": { "w": "1440", "h": "1080" }
+          },
+          {
+            "id": "1280x960",
+            "label": "1280×960",
+            "vars": { "w": "1280", "h": "960" }
+          }
         ]
       }
     ],
-    "presets": {
-      "Competitivo": { "render": "performance", "fps": "240", "visuals": "competitive", "vsync": "off" },
-      "Equilibrado": { "render": "dx12", "fps": "144", "visuals": "competitive", "vsync": "off" }
-    }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "render": "dx12", "res3d": "100", "view": "3", "shadows": "3", "textures": "3", "effects": "3", "post": "3", "aa": "3", "lumen": "3", "nanite": "on", "grass": "on" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "render": "dx12", "res3d": "100", "view": "3", "shadows": "1", "textures": "2", "effects": "1", "post": "1", "aa": "2", "lumen": "0", "nanite": "off", "grass": "on", "motionblur": "off", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "render": "performance", "res3d": "100", "view": "2", "shadows": "0", "textures": "1", "effects": "0", "post": "0", "aa": "0", "lumen": "0", "nanite": "off", "grass": "off", "motionblur": "off", "vsync": "off", "mouseaccel": "off", "fullscreen": "fullscreen" }
+      }
+    ]
   },
   {
     "id": "valorant",
     "name": "Valorant",
     "format": "ini",
-    "config": ["%LOCALAPPDATA%\\VALORANT\\Saved\\Config\\*\\Windows\\GameUserSettings.ini"],
+    "config": [
+      "%LOCALAPPDATA%\\VALORANT\\Saved\\Config\\*\\Windows\\GameUserSettings.ini"
+    ],
     "options": [
       {
-        "id": "quality",
-        "label": "Calidad gráfica",
-        "description": "Todo al mínimo: más FPS y frametimes estables.",
+        "id": "materials",
+        "label": "Materiales",
+        "description": "Calidad de las superficies.",
+        "template": [
+          ["ScalabilityGroups", "sg.ShadingQuality", "{v}"]
+        ],
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "low", "label": "Competitivo", "writes": [
-            ["ScalabilityGroups", "sg.ResolutionQuality", "100.000000"],
-            ["ScalabilityGroups", "sg.ViewDistanceQuality", "0"],
-            ["ScalabilityGroups", "sg.AntiAliasingQuality", "0"],
-            ["ScalabilityGroups", "sg.ShadowQuality", "0"],
-            ["ScalabilityGroups", "sg.PostProcessQuality", "0"],
-            ["ScalabilityGroups", "sg.TextureQuality", "0"],
-            ["ScalabilityGroups", "sg.EffectsQuality", "0"],
-            ["ScalabilityGroups", "sg.FoliageQuality", "0"],
-            ["ScalabilityGroups", "sg.ShadingQuality", "0"]
-          ] }
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "textures",
+        "label": "Texturas",
+        "description": "Gasta VRAM, no FPS.",
+        "template": [
+          ["ScalabilityGroups", "sg.TextureQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "detail",
+        "label": "Detalle",
+        "description": "Objetos decorativos del mapa.",
+        "template": [
+          ["ScalabilityGroups", "sg.EffectsQuality", "{v}"],
+          ["ScalabilityGroups", "sg.FoliageQuality", "{v}"],
+          ["ScalabilityGroups", "sg.ViewDistanceQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "shadows",
+        "label": "Sombras",
+        "description": "Bajas = más FPS y frametimes estables.",
+        "template": [
+          ["ScalabilityGroups", "sg.ShadowQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "post",
+        "label": "Postprocesado",
+        "description": "Bloom y distorsión.",
+        "template": [
+          ["ScalabilityGroups", "sg.PostProcessQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing",
+        "description": "Suaviza los bordes.",
+        "template": [
+          ["ScalabilityGroups", "sg.AntiAliasingQuality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivado",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Medio",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alto",
+            "vars": { "v": "2" }
+          }
         ]
       },
       {
@@ -199,7 +1049,20 @@
         "description": "Desactivado = menos input lag.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["/Script/ShooterGame.ShooterGameUserSettings", "bUseVSync", "False"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["/Script/ShooterGame.ShooterGameUserSettings", "bUseVSync", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["/Script/ShooterGame.ShooterGameUserSettings", "bUseVSync", "True"]
+            ]
+          }
         ]
       },
       {
@@ -208,50 +1071,331 @@
         "description": "Pantalla completa exclusiva: menos latencia que ventana sin bordes.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "fullscreen", "label": "Pantalla completa", "writes": [
-            ["/Script/ShooterGame.ShooterGameUserSettings", "FullscreenMode", "0"],
-            ["/Script/ShooterGame.ShooterGameUserSettings", "LastConfirmedFullscreenMode", "0"],
-            ["/Script/ShooterGame.ShooterGameUserSettings", "PreferredFullscreenMode", "0"]
-          ] }
+          {
+            "id": "fullscreen",
+            "label": "Pantalla completa",
+            "writes": [
+              ["/Script/ShooterGame.ShooterGameUserSettings", "FullscreenMode", "0"],
+              ["/Script/ShooterGame.ShooterGameUserSettings", "LastConfirmedFullscreenMode", "0"],
+              ["/Script/ShooterGame.ShooterGameUserSettings", "PreferredFullscreenMode", "0"]
+            ]
+          },
+          {
+            "id": "borderless",
+            "label": "Sin bordes",
+            "writes": [
+              ["/Script/ShooterGame.ShooterGameUserSettings", "FullscreenMode", "1"],
+              ["/Script/ShooterGame.ShooterGameUserSettings", "LastConfirmedFullscreenMode", "1"],
+              ["/Script/ShooterGame.ShooterGameUserSettings", "PreferredFullscreenMode", "1"]
+            ]
+          }
         ]
       }
     ],
-    "presets": { "Competitivo": { "quality": "low", "vsync": "off", "fullscreen": "fullscreen" } }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "materials": "2", "textures": "2", "detail": "2", "shadows": "2", "post": "2", "aa": "2" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "materials": "1", "textures": "2", "detail": "1", "shadows": "1", "post": "0", "aa": "1", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "materials": "0", "textures": "1", "detail": "0", "shadows": "0", "post": "0", "aa": "0", "vsync": "off", "fullscreen": "fullscreen" }
+      }
+    ]
   },
   {
     "id": "apex",
     "name": "Apex Legends",
     "format": "kv",
-    "config": ["%USERPROFILE%\\Saved Games\\Respawn\\Apex\\local\\videoconfig.txt"],
+    "config": [
+      "%USERPROFILE%\\Saved Games\\Respawn\\Apex\\local\\videoconfig.txt"
+    ],
     "options": [
+      {
+        "id": "textures",
+        "label": "Presupuesto de texturas",
+        "description": "Memoria de vídeo para texturas. Bajo o medio evita tirones en gráficas de poca VRAM.",
+        "template": [
+          ["", "setting.stream_memory", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "low",
+            "label": "Bajo",
+            "vars": { "v": "160000" }
+          },
+          {
+            "id": "mid",
+            "label": "Medio",
+            "vars": { "v": "300000" }
+          },
+          {
+            "id": "high",
+            "label": "Alto",
+            "vars": { "v": "600000" }
+          }
+        ]
+      },
+      {
+        "id": "filtering",
+        "label": "Filtrado de texturas",
+        "description": "Nitidez de las texturas a lo lejos. Bilineal es lo más ligero.",
+        "template": [
+          ["", "setting.mat_forceaniso", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Bilineal",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "2",
+            "label": "2x",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "4",
+            "label": "4x",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "8",
+            "label": "8x",
+            "vars": { "v": "8" }
+          },
+          {
+            "id": "16",
+            "label": "16x",
+            "vars": { "v": "16" }
+          }
+        ]
+      },
+      {
+        "id": "models",
+        "label": "Detalle de modelos",
+        "description": "Distancia a la que se ven los modelos en alta calidad. 0,4 da muchos FPS sin afectar al juego.",
+        "template": [
+          ["", "setting.r_lod_switch_scale", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0.4",
+            "label": "Mínimo",
+            "vars": { "v": "0.4" }
+          },
+          {
+            "id": "0.6",
+            "label": "Bajo",
+            "vars": { "v": "0.6" }
+          },
+          {
+            "id": "0.8",
+            "label": "Medio",
+            "vars": { "v": "0.8" }
+          },
+          {
+            "id": "1",
+            "label": "Alto",
+            "vars": { "v": "1" }
+          }
+        ]
+      },
       {
         "id": "shadows",
         "label": "Sombras",
         "description": "Sin sombras dinámicas: el mayor salto de FPS en Apex.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivadas", "writes": [
-            ["", "setting.csm_enabled", "0"],
-            ["", "setting.shadow_enable", "0"],
-            ["", "setting.shadow_depth_dimen_min", "0"],
-            ["", "setting.shadow_depth_upres_factor_max", "0"],
-            ["", "setting.shadow_maxdynamic", "0"]
-          ] }
+          {
+            "id": "off",
+            "label": "Desactivadas",
+            "writes": [
+              ["", "setting.csm_enabled", "0"],
+              ["", "setting.shadow_enable", "0"],
+              ["", "setting.shadow_depth_dimen_min", "0"],
+              ["", "setting.shadow_depth_upres_factor_max", "0"],
+              ["", "setting.shadow_maxdynamic", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activadas",
+            "writes": [
+              ["", "setting.csm_enabled", "1"],
+              ["", "setting.shadow_enable", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ssao",
+        "label": "Oclusión ambiental",
+        "description": "Sombreado en esquinas y rincones. Cuesta bastante GPU.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.ssao_enabled", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.ssao_enabled", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "volumetric",
+        "label": "Iluminación volumétrica",
+        "description": "Rayos de luz y niebla. Bonito, pero pesado.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["", "setting.volumetric_lighting", "0"],
+              ["", "setting.volumetric_fog", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["", "setting.volumetric_lighting", "1"],
+              ["", "setting.volumetric_fog", "1"]
+            ]
+          }
         ]
       },
       {
         "id": "effects",
-        "label": "Efectos",
-        "description": "Sin oclusión ambiental, luz volumétrica ni antialiasing; partículas a baja resolución.",
+        "label": "Efectos y partículas",
+        "description": "Explosiones y humo a baja resolución: ves mejor en las peleas.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "low", "label": "Competitivo", "writes": [
-            ["", "setting.ssao_enabled", "0"],
-            ["", "setting.volumetric_lighting", "0"],
-            ["", "setting.particle_cpu_level", "0"],
-            ["", "setting.r_particle_low_res_enable", "1"],
-            ["", "setting.mat_antialias_mode", "0"]
-          ] }
+          {
+            "id": "low",
+            "label": "Bajos",
+            "writes": [
+              ["", "setting.particle_cpu_level", "0"],
+              ["", "setting.r_particle_low_res_enable", "1"]
+            ]
+          },
+          {
+            "id": "high",
+            "label": "Altos",
+            "writes": [
+              ["", "setting.particle_cpu_level", "2"],
+              ["", "setting.r_particle_low_res_enable", "0"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ragdolls",
+        "label": "Física de cuerpos",
+        "description": "Cuerpos que caen con física: cero utilidad en partida.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["", "setting.cl_ragdoll_maxcount", "0"],
+              ["", "setting.cl_ragdoll_self_collision", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["", "setting.cl_ragdoll_maxcount", "8"],
+              ["", "setting.cl_ragdoll_self_collision", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dof",
+        "label": "Desenfoque al apuntar",
+        "description": "Profundidad de campo al apuntar con la mira.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.mat_depthfeather_enable", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.mat_depthfeather_enable", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing",
+        "description": "TSAA suaviza los bordes a cambio de algo de nitidez y FPS.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.mat_antialias_mode", "0"]
+            ]
+          },
+          {
+            "id": "tsaa",
+            "label": "TSAA",
+            "writes": [
+              ["", "setting.mat_antialias_mode", "12"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "adaptive",
+        "label": "Resolución adaptativa",
+        "description": "Baja la resolución cuando bajan los FPS. Desactivada = imagen siempre nítida.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.dvs_enable", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.dvs_enable", "1"]
+            ]
+          }
         ]
       },
       {
@@ -260,37 +1404,401 @@
         "description": "Desactivado = menos input lag.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["", "setting.mat_vsync_mode", "0"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.mat_vsync_mode", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.mat_vsync_mode", "1"]
+            ]
+          }
         ]
       },
       {
         "id": "resolution",
         "label": "Resolución",
         "description": "Resoluciones estiradas en pantalla completa.",
-        "template": [["", "setting.defaultres", "{w}"], ["", "setting.defaultresheight", "{h}"], ["", "setting.fullscreen", "1"], ["", "setting.nowindowborder", "0"]],
+        "template": [
+          ["", "setting.defaultres", "{w}"],
+          ["", "setting.defaultresheight", "{h}"],
+          ["", "setting.fullscreen", "1"],
+          ["", "setting.nowindowborder", "0"]
+        ],
         "choices": [
-          { "id": "keep", "label": "Nativa" },
-          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
-          { "id": "1680x1050", "label": "1680×1050", "vars": { "w": "1680", "h": "1050" } },
-          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } }
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1920x1080",
+            "label": "1920×1080",
+            "vars": { "w": "1920", "h": "1080" }
+          },
+          {
+            "id": "1728x1080",
+            "label": "1728×1080",
+            "vars": { "w": "1728", "h": "1080" }
+          },
+          {
+            "id": "1680x1050",
+            "label": "1680×1050",
+            "vars": { "w": "1680", "h": "1050" }
+          },
+          {
+            "id": "1440x1080",
+            "label": "1440×1080",
+            "vars": { "w": "1440", "h": "1080" }
+          }
         ]
       }
     ],
-    "presets": { "Competitivo": { "shadows": "off", "effects": "low", "vsync": "off" } }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "textures": "high", "filtering": "16", "models": "1", "shadows": "on", "ssao": "on", "volumetric": "on", "effects": "high", "ragdolls": "on", "aa": "tsaa" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "textures": "mid", "filtering": "4", "models": "0.8", "shadows": "on", "ssao": "off", "volumetric": "off", "effects": "low", "ragdolls": "off", "aa": "tsaa", "adaptive": "off", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "textures": "low", "filtering": "0", "models": "0.4", "shadows": "off", "ssao": "off", "volumetric": "off", "effects": "low", "ragdolls": "off", "dof": "off", "aa": "off", "adaptive": "off", "vsync": "off" }
+      }
+    ]
   },
   {
     "id": "cs2",
     "name": "Counter-Strike 2",
     "format": "kv",
-    "config": ["%STEAM%\\userdata\\*\\730\\local\\cfg\\cs2_video.txt"],
+    "config": [
+      "%STEAM%\\userdata\\*\\730\\local\\cfg\\cs2_video.txt"
+    ],
     "options": [
       {
-        "id": "vsync",
-        "label": "VSync",
-        "description": "Desactivado = menos input lag.",
+        "id": "contrast",
+        "label": "Contraste de jugadores",
+        "description": "Resalta a los jugadores sobre el fondo. Recomendado siempre.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["", "setting.mat_vsync", "0"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.r_player_visibility_mode", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.r_player_visibility_mode", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing",
+        "description": "CMAA2 es casi gratis; MSAA 4x u 8x se ve mejor pero cuesta FPS.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Ninguno",
+            "writes": [
+              ["", "setting.msaa_samples", "0"],
+              ["", "setting.r_csgo_cmaa_enable", "0"]
+            ]
+          },
+          {
+            "id": "cmaa",
+            "label": "CMAA2",
+            "writes": [
+              ["", "setting.msaa_samples", "0"],
+              ["", "setting.r_csgo_cmaa_enable", "1"]
+            ]
+          },
+          {
+            "id": "2x",
+            "label": "2x MSAA",
+            "writes": [
+              ["", "setting.msaa_samples", "2"],
+              ["", "setting.r_csgo_cmaa_enable", "0"]
+            ]
+          },
+          {
+            "id": "4x",
+            "label": "4x MSAA",
+            "writes": [
+              ["", "setting.msaa_samples", "4"],
+              ["", "setting.r_csgo_cmaa_enable", "0"]
+            ]
+          },
+          {
+            "id": "8x",
+            "label": "8x MSAA",
+            "writes": [
+              ["", "setting.msaa_samples", "8"],
+              ["", "setting.r_csgo_cmaa_enable", "0"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shadows",
+        "label": "Sombras",
+        "description": "Calidad general de las sombras.",
+        "template": [
+          ["", "setting.videocfg_shadow_quality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Muy alta",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "dynshadows",
+        "label": "Sombras dinámicas",
+        "description": "«Todas» deja ver las sombras de los rivales que se acercan: es ventaja.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "sun",
+            "label": "Solo del sol",
+            "writes": [
+              ["", "setting.videocfg_dynamic_shadows", "0"]
+            ]
+          },
+          {
+            "id": "all",
+            "label": "Todas",
+            "writes": [
+              ["", "setting.videocfg_dynamic_shadows", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "textures",
+        "label": "Detalle de modelos y texturas",
+        "description": "Gasta sobre todo VRAM.",
+        "template": [
+          ["", "setting.videocfg_texture_detail", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Baja",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "filtering",
+        "label": "Filtrado de texturas",
+        "description": "Nitidez a lo lejos. Cuesta muy poco.",
+        "template": [
+          ["", "setting.r_texturefilteringquality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Bilineal",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Trilineal",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "3",
+            "label": "4x",
+            "vars": { "v": "3" }
+          },
+          {
+            "id": "4",
+            "label": "8x",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "5",
+            "label": "16x",
+            "vars": { "v": "5" }
+          }
+        ]
+      },
+      {
+        "id": "shaders",
+        "label": "Detalle de shaders",
+        "description": "Bajo = más FPS sin perder información.",
+        "template": [
+          ["", "setting.shaderquality", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Bajo",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Alto",
+            "vars": { "v": "1" }
+          }
+        ]
+      },
+      {
+        "id": "particles",
+        "label": "Detalle de partículas",
+        "description": "Humo, chispas y explosiones.",
+        "template": [
+          ["", "setting.videocfg_particle_detail", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Bajo",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Medio",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alto",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Muy alto",
+            "vars": { "v": "3" }
+          }
+        ]
+      },
+      {
+        "id": "ao",
+        "label": "Oclusión ambiental",
+        "description": "Sombreado en esquinas. Desactivada = más FPS.",
+        "template": [
+          ["", "setting.videocfg_ao_detail", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivada",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Media",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "hdr",
+        "label": "Alto rango dinámico",
+        "description": "«Rendimiento» gana algún FPS; «Calidad» se ve mejor.",
+        "template": [
+          ["", "setting.videocfg_hdr_detail", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "perf",
+            "label": "Rendimiento",
+            "vars": { "v": "3" }
+          },
+          {
+            "id": "quality",
+            "label": "Calidad",
+            "vars": { "v": "-1" }
+          }
+        ]
+      },
+      {
+        "id": "fsr",
+        "label": "FidelityFX Super Resolution",
+        "description": "Reescalado de AMD: más FPS pero imagen más borrosa. En competitivo, mejor apagado.",
+        "template": [
+          ["", "setting.videocfg_fsr_detail", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "0",
+            "label": "Desactivado",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Ultra calidad",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Calidad",
+            "vars": { "v": "2" }
+          },
+          {
+            "id": "3",
+            "label": "Equilibrado",
+            "vars": { "v": "3" }
+          },
+          {
+            "id": "4",
+            "label": "Rendimiento",
+            "vars": { "v": "4" }
+          }
         ]
       },
       {
@@ -299,8 +1807,49 @@
         "description": "Baja latencia de NVIDIA (en otras GPUs no hace nada).",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "on", "label": "Activado", "writes": [["", "setting.r_low_latency", "1"]] },
-          { "id": "boost", "label": "Activado + Boost", "writes": [["", "setting.r_low_latency", "2"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.r_low_latency", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.r_low_latency", "1"]
+            ]
+          },
+          {
+            "id": "boost",
+            "label": "Activado + Boost",
+            "writes": [
+              ["", "setting.r_low_latency", "2"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["", "setting.mat_vsync", "0"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["", "setting.mat_vsync", "1"]
+            ]
+          }
         ]
       },
       {
@@ -309,57 +1858,370 @@
         "description": "Pantalla completa exclusiva.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "fullscreen", "label": "Pantalla completa", "writes": [["", "setting.fullscreen", "1"], ["", "setting.coop_fullscreen", "0"], ["", "setting.nowindowborder", "0"]] }
+          {
+            "id": "fullscreen",
+            "label": "Pantalla completa",
+            "writes": [
+              ["", "setting.fullscreen", "1"],
+              ["", "setting.coop_fullscreen", "0"],
+              ["", "setting.nowindowborder", "0"]
+            ]
+          }
         ]
       },
       {
         "id": "resolution",
         "label": "Resolución",
         "description": "Resoluciones 4:3 estiradas típicas de CS.",
-        "template": [["", "setting.defaultres", "{w}"], ["", "setting.defaultresheight", "{h}"]],
+        "template": [
+          ["", "setting.defaultres", "{w}"],
+          ["", "setting.defaultresheight", "{h}"]
+        ],
         "choices": [
-          { "id": "keep", "label": "Nativa" },
-          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
-          { "id": "1280x960", "label": "1280×960", "vars": { "w": "1280", "h": "960" } },
-          { "id": "1440x1080", "label": "1440×1080", "vars": { "w": "1440", "h": "1080" } },
-          { "id": "1024x768", "label": "1024×768", "vars": { "w": "1024", "h": "768" } }
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1920x1080",
+            "label": "1920×1080",
+            "vars": { "w": "1920", "h": "1080" }
+          },
+          {
+            "id": "1280x960",
+            "label": "1280×960",
+            "vars": { "w": "1280", "h": "960" }
+          },
+          {
+            "id": "1440x1080",
+            "label": "1440×1080",
+            "vars": { "w": "1440", "h": "1080" }
+          },
+          {
+            "id": "1024x768",
+            "label": "1024×768",
+            "vars": { "w": "1024", "h": "768" }
+          }
         ]
       }
     ],
-    "presets": { "Competitivo": { "vsync": "off", "reflex": "on", "fullscreen": "fullscreen" } }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "contrast": "on", "aa": "4x", "shadows": "3", "dynshadows": "all", "textures": "2", "filtering": "5", "shaders": "1", "particles": "3", "ao": "2", "hdr": "quality", "fsr": "0" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "contrast": "on", "aa": "cmaa", "shadows": "1", "dynshadows": "all", "textures": "1", "filtering": "3", "shaders": "0", "particles": "1", "ao": "0", "hdr": "quality", "fsr": "0", "reflex": "on", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "contrast": "on", "aa": "cmaa", "shadows": "0", "dynshadows": "all", "textures": "0", "filtering": "0", "shaders": "0", "particles": "0", "ao": "0", "hdr": "perf", "fsr": "0", "reflex": "on", "vsync": "off", "fullscreen": "fullscreen" }
+      }
+    ]
   },
   {
     "id": "rocketleague",
     "name": "Rocket League",
     "format": "ini",
-    "config": ["%DOCUMENTS%\\My Games\\Rocket League\\TAGame\\Config\\TASystemSettings.ini"],
+    "config": [
+      "%DOCUMENTS%\\My Games\\Rocket League\\TAGame\\Config\\TASystemSettings.ini"
+    ],
     "options": [
       {
-        "id": "effects",
-        "label": "Efectos",
-        "description": "Competitivo: sin desenfoque, bloom, destellos ni sombras dinámicas. Ves la pelota más limpia y ganas FPS estables.",
+        "id": "world",
+        "label": "Detalle del mundo",
+        "description": "Objetos y decorado del estadio. Rendimiento = estadio limpio y FPS estables.",
+        "template": [
+          ["SystemSettings", "DetailMode", "{v}"]
+        ],
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "competitive", "label": "Competitivo", "writes": [
-            ["SystemSettings", "MotionBlur", "False"],
-            ["SystemSettings", "AmbientOcclusion", "False"],
-            ["SystemSettings", "Bloom", "False"],
-            ["SystemSettings", "DepthOfField", "False"],
-            ["SystemSettings", "LensFlares", "False"],
-            ["SystemSettings", "LightShafts", "False"],
-            ["SystemSettings", "DynamicShadows", "False"],
-            ["SystemSettings", "DynamicLights", "False"],
-            ["SystemSettings", "Distortion", "False"]
-          ] }
+          {
+            "id": "0",
+            "label": "Rendimiento",
+            "vars": { "v": "0" }
+          },
+          {
+            "id": "1",
+            "label": "Calidad",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "2",
+            "label": "Alta calidad",
+            "vars": { "v": "2" }
+          }
+        ]
+      },
+      {
+        "id": "shaders",
+        "label": "Shaders de alta calidad",
+        "description": "Materiales más detallados. Cuestan bastante GPU.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["SystemSettings", "bAllowHighQualityMaterials", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["SystemSettings", "bAllowHighQualityMaterials", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shadows",
+        "label": "Sombras dinámicas",
+        "description": "Sombras de los coches y la pelota.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivadas",
+            "writes": [
+              ["SystemSettings", "DynamicShadows", "False"],
+              ["SystemSettings", "LightEnvironmentShadows", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activadas",
+            "writes": [
+              ["SystemSettings", "DynamicShadows", "True"],
+              ["SystemSettings", "LightEnvironmentShadows", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ao",
+        "label": "Oclusión ambiental",
+        "description": "Sombreado en esquinas.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["SystemSettings", "AmbientOcclusion", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["SystemSettings", "AmbientOcclusion", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dof",
+        "label": "Profundidad de campo",
+        "description": "Desenfoca el fondo. Sin ella ves todo el campo nítido.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["SystemSettings", "DepthOfField", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["SystemSettings", "DepthOfField", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bloom",
+        "label": "Bloom",
+        "description": "Brillo alrededor de las luces.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["SystemSettings", "Bloom", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["SystemSettings", "Bloom", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "flares",
+        "label": "Destellos de lente",
+        "description": "Reflejos del sol en la cámara.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["SystemSettings", "LensFlares", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["SystemSettings", "LensFlares", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lights",
+        "label": "Luces dinámicas",
+        "description": "Luces que se mueven (boost, explosiones).",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivadas",
+            "writes": [
+              ["SystemSettings", "DynamicLights", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activadas",
+            "writes": [
+              ["SystemSettings", "DynamicLights", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "motionblur",
+        "label": "Desenfoque de movimiento",
+        "description": "Apagado: la pelota se ve nítida a toda velocidad.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["SystemSettings", "MotionBlur", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["SystemSettings", "MotionBlur", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "distortion",
+        "label": "Distorsión",
+        "description": "Ondas de calor y efectos del boost.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "off",
+            "label": "Desactivada",
+            "writes": [
+              ["SystemSettings", "Distortion", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activada",
+            "writes": [
+              ["SystemSettings", "Distortion", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aniso",
+        "label": "Filtrado anisotrópico",
+        "description": "Nitidez del césped a lo lejos. Cuesta muy poco.",
+        "template": [
+          ["SystemSettings", "MaxAnisotropy", "{v}"]
+        ],
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1",
+            "label": "Desactivado",
+            "vars": { "v": "1" }
+          },
+          {
+            "id": "4",
+            "label": "4x",
+            "vars": { "v": "4" }
+          },
+          {
+            "id": "16",
+            "label": "16x",
+            "vars": { "v": "16" }
+          }
         ]
       },
       {
         "id": "vsync",
         "label": "VSync",
-        "description": "Desactivado = menos input lag (limita los FPS dentro del juego).",
+        "description": "Desactivado = menos input lag.",
         "choices": [
           { "id": "keep", "label": "Sin cambios" },
-          { "id": "off", "label": "Desactivado", "writes": [["SystemSettings", "UseVsync", "False"]] }
+          {
+            "id": "off",
+            "label": "Desactivado",
+            "writes": [
+              ["SystemSettings", "UseVsync", "False"]
+            ]
+          },
+          {
+            "id": "on",
+            "label": "Activado",
+            "writes": [
+              ["SystemSettings", "UseVsync", "True"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uncap",
+        "label": "Sin límite de 250 FPS",
+        "description": "Quita el tope de FPS del juego (útil en monitores de 240 Hz o más).",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "on",
+            "label": "Sin límite",
+            "writes": [
+              ["SystemSettings", "AllowPerFrameSleep", "False"]
+            ]
+          },
+          {
+            "id": "off",
+            "label": "Con límite",
+            "writes": [
+              ["SystemSettings", "AllowPerFrameSleep", "True"]
+            ]
+          }
         ]
       },
       {
@@ -373,13 +2235,41 @@
           ["SystemSettings", "Borderless", "False"]
         ],
         "choices": [
-          { "id": "keep", "label": "Nativa" },
-          { "id": "1920x1080", "label": "1920×1080", "vars": { "w": "1920", "h": "1080" } },
-          { "id": "2560x1440", "label": "2560×1440", "vars": { "w": "2560", "h": "1440" } },
-          { "id": "1600x900", "label": "1600×900", "vars": { "w": "1600", "h": "900" } }
+          { "id": "keep", "label": "Sin cambios" },
+          {
+            "id": "1920x1080",
+            "label": "1920×1080",
+            "vars": { "w": "1920", "h": "1080" }
+          },
+          {
+            "id": "2560x1440",
+            "label": "2560×1440",
+            "vars": { "w": "2560", "h": "1440" }
+          },
+          {
+            "id": "1600x900",
+            "label": "1600×900",
+            "vars": { "w": "1600", "h": "900" }
+          }
         ]
       }
     ],
-    "presets": { "Competitivo": { "effects": "competitive", "vsync": "off" } }
+    "presets": [
+      {
+        "id": "quality",
+        "label": "Calidad",
+        "choices": { "world": "2", "shaders": "on", "shadows": "on", "ao": "on", "dof": "on", "bloom": "on", "flares": "on", "lights": "on", "distortion": "on", "aniso": "16" }
+      },
+      {
+        "id": "balanced",
+        "label": "Equilibrado",
+        "choices": { "world": "1", "shaders": "on", "shadows": "off", "ao": "off", "dof": "off", "bloom": "on", "flares": "off", "lights": "on", "motionblur": "off", "distortion": "on", "aniso": "16", "vsync": "off" }
+      },
+      {
+        "id": "performance",
+        "label": "Rendimiento",
+        "choices": { "world": "0", "shaders": "off", "shadows": "off", "ao": "off", "dof": "off", "bloom": "off", "flares": "off", "lights": "off", "motionblur": "off", "distortion": "off", "aniso": "4", "vsync": "off" }
+      }
+    ]
   }
 ]

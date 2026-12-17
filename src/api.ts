@@ -38,10 +38,11 @@ export interface BloatApp { id: string; name: string; description: string; insta
 export interface DnsProvider { id: string; name: string; primary: string; secondary: string; pingMs: number | null }
 
 export interface GameChoice { id: string; label: string }
+export interface GamePreset { id: string; label: string; choices: Record<string, string> }
 export interface GameOption { id: string; label: string; description: string; choices: GameChoice[] }
 export interface GameStatus {
   id: string; name: string; detected: boolean; files: string[]; options: GameOption[];
-  current: Record<string, string>; presets: Record<string, Record<string, string>>;
+  current: Record<string, string>; presets: GamePreset[];
   hasBackup: boolean; readOnly: boolean; companions: string[];
 }
 
