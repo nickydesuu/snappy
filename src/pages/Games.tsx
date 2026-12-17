@@ -1,13 +1,28 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { createStore } from "solid-js/store";
 import { api, type GameStatus } from "../api";
 import { toast } from "../store";
 
-function GameCard(props: { game: GameStatus; reload: () => void }) {
+/** Estado legible de un juego a partir de lo que hay en su archivo. */
+function gameState(g: GameStatus): { label: string; tone: "off" | "idle" | "ok" } {
+  if (!g.detected) return { label: "No instalado", tone: "off" };
+  const changed = Object.values(g.current).filter((c) => c !== "keep").length;
+  if (!changed) return { label: "Sin optimizar", tone: "idle" };
+  return { label: changed === g.options.length ? "Optimizado" : `${changed} de ${g.options.length} ajustes`, tone: "ok" };
+}
+
+/** Iniciales con degradado: sin logos de terceros. */
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+function GameModal(props: { game: GameStatus; onClose: () => void; reload: () => void }) {
   const g = () => props.game;
   const [choices, setChoices] = createStore<Record<string, string>>({ ...g().current });
   const [readOnly, setReadOnly] = createSignal(g().readOnly);
   const [busy, setBusy] = createSignal(false);
+
+  const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
+  onMount(() => window.addEventListener("keydown", onKey));
+  onCleanup(() => window.removeEventListener("keydown", onKey));
 
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
@@ -21,26 +36,26 @@ function GameCard(props: { game: GameStatus; reload: () => void }) {
   };
 
   return (
-    <div class="card game" classList={{ dim: !g().detected }}>
-      <div class="game-head">
-        <div>
-          <div class="block-title">{g().name}</div>
-          <div class="tweak-desc">
-            {g().detected ? `${g().files.length} archivo(s) de configuración encontrados` : "No instalado o aún no lo has abierto nunca"}
+    <div class="modal-backdrop" onClick={props.onClose}>
+      <div class="card modal game-modal" onClick={(e) => e.stopPropagation()}>
+        <header class="game-modal-head">
+          <div class="game-badge">{initials(g().name)}</div>
+          <div>
+            <h2>{g().name}</h2>
+            <p class="note">Cierra el juego antes de aplicar. Se guarda una copia de tu configuración original.</p>
           </div>
-        </div>
-        <Show when={g().detected}>
+          <button class="modal-x" aria-label="Cerrar" onClick={props.onClose}>×</button>
+        </header>
+
+        <Show when={Object.keys(g().presets).length}>
           <div class="presets">
+            <span class="muted">Presets:</span>
             <For each={Object.entries(g().presets)}>
-              {([name, preset]) => (
-                <button class="chip" onClick={() => setChoices({ ...choices, ...preset })}>{name}</button>
-              )}
+              {([name, preset]) => <button class="chip" onClick={() => setChoices({ ...choices, ...preset })}>{name}</button>}
             </For>
           </div>
         </Show>
-      </div>
 
-      <Show when={g().detected}>
         <div class="options">
           <For each={g().options}>
             {(o) => (
@@ -62,10 +77,11 @@ function GameCard(props: { game: GameStatus; reload: () => void }) {
             )}
           </For>
         </div>
-        <div class="tool-footer">
+
+        <footer class="tool-footer">
           <label class="inline-check">
             <input type="checkbox" checked={readOnly()} onChange={(e) => setReadOnly(e.currentTarget.checked)} />
-            Marcar como solo lectura (el juego no podrá cambiarlo)
+            Solo lectura (el juego no podrá cambiarlo)
           </label>
           <div class="row-gap">
             <Show when={g().hasBackup}>
@@ -73,33 +89,58 @@ function GameCard(props: { game: GameStatus; reload: () => void }) {
                 await api.gameRestore(g().id);
                 toast(`${g().name}: configuración original restaurada`, "ok");
                 props.reload();
+                props.onClose();
               })}>Restaurar original</button>
             </Show>
             <button class="btn btn-accent" disabled={busy()} onClick={() => run(async () => {
-              const n = await api.gameApply(g().id, { ...choices }, readOnly());
-              toast(`${g().name}: aplicado en ${n} archivo(s). Se guardó una copia del original.`, "ok");
+              await api.gameApply(g().id, { ...choices }, readOnly());
+              toast(`${g().name} optimizado`, "ok");
               props.reload();
+              props.onClose();
             })}>{busy() ? "Aplicando…" : "Aplicar"}</button>
           </div>
-        </div>
-      </Show>
+        </footer>
+      </div>
     </div>
   );
 }
 
 export function GameProfiles() {
   const [games, setGames] = createSignal<GameStatus[]>([]);
+  const [open, setOpen] = createSignal<GameStatus | null>(null);
   const load = () => api.gamesList().then((g) => setGames([...g].sort((a, b) => Number(b.detected) - Number(a.detected))));
   onMount(load);
+
   return (
     <div class="stack">
-      <h3 class="list-title">Perfiles por juego</h3>
-      <p class="note">Snappy edita los archivos de configuración del juego con el juego cerrado. Ciérralo antes de aplicar.</p>
-      <For each={games()} fallback={<div class="empty">Buscando juegos…</div>}>
-        {(g) => <GameCard game={g} reload={load} />}
-      </For>
+      <div class="game-grid">
+        <For each={games()} fallback={<div class="empty">Buscando juegos…</div>}>
+          {(g) => {
+            const st = () => gameState(g);
+            return (
+              <article class={`card game-tile tone-${st().tone}`}>
+                <div class="game-tile-top">
+                  <div class="game-badge">{initials(g.name)}</div>
+                  <div class="game-tile-text">
+                    <h3>{g.name}</h3>
+                    <span class="game-state">{st().label}</span>
+                  </div>
+                </div>
+                <Show when={g.companions.length}>
+                  <div class="game-companions">
+                    <For each={g.companions}>{(c) => <span>✓ {c}</span>}</For>
+                  </div>
+                </Show>
+                <Show when={g.detected}>
+                  <button class="btn btn-accent game-open" onClick={() => setOpen(g)}>Optimizar</button>
+                </Show>
+              </article>
+            );
+          }}
+        </For>
+      </div>
       <h3 class="list-title">Ajustes de Windows para jugar</h3>
+      <Show when={open()}>{(g) => <GameModal game={g()} onClose={() => setOpen(null)} reload={load} />}</Show>
     </div>
   );
 }
-

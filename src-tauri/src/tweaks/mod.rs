@@ -336,7 +336,7 @@ pub fn all() -> impl Iterator<Item = &'static Tweak> {
         .chain(catalog_apps::TWEAKS.iter())
 }
 
-pub use catalog_apps::restart_steam_webhelper;
+pub use catalog_apps::{restart_steam_webhelper, shutdown_steam};
 
 pub fn find(id: &str) -> Result<&'static Tweak> {
     all()

@@ -41,7 +41,7 @@ export const SECTIONS: Section[] = [
   { id: "taskbar", label: "Barra de tareas", subtitle: "Alineación, botones, autoocultar y opciones ocultas", group: "personalize", category: "taskbar" },
   { id: "explorer", label: "Explorador", subtitle: "Menú contextual, panel lateral y velocidad", group: "personalize", category: "explorer" },
   { id: "desktop", label: "Escritorio", subtitle: "Iconos, accesos directos, inicio de sesión y notificaciones", group: "personalize", category: "desktop" },
-  { id: "declutter", label: "Limpieza", subtitle: "Fuera anuncios, sugerencias, Copilot y Bing", group: "personalize", category: "declutter" },
+  { id: "declutter", label: "Sin distracciones", subtitle: "Fuera anuncios, sugerencias, Copilot y Bing", group: "personalize", category: "declutter" },
 
   { id: "latency", label: "FPS y latencia", subtitle: "Planificador, energía, interrupciones y GPU", group: "optimize", category: "latency" },
   { id: "network", label: "Red", subtitle: "Pila TCP/IP, adaptador de red y DNS", group: "optimize", category: "network" },
@@ -50,13 +50,14 @@ export const SECTIONS: Section[] = [
   { id: "advanced", label: "Avanzado", subtitle: "Más rendimiento con contrapartidas: lee cada descripción", group: "optimize", category: "advanced" },
 
   { id: "gaming", label: "Juegos", subtitle: "Perfiles por juego, Game Bar y prioridades", group: "gaming", category: "gaming" },
-  { id: "benchmark", label: "Benchmark", subtitle: "FPS, frametimes, lows y CPU antes y después de optimizar", group: "gaming" },
+  { id: "benchmark", label: "Benchmark", subtitle: "Puntuación, FPS, frametimes, CPU, RAM y disco antes y después de optimizar", group: "gaming" },
   { id: "monitor", label: "Monitor", subtitle: "CPU, GPU, RAM y temperatura en tiempo real · Alt+H para el overlay", group: "gaming" },
 
   { id: "vivaldi", label: "Vivaldi", subtitle: "Navegador al máximo: memoria, procesos, flags e interfaz", group: "apps", category: "vivaldi" },
   { id: "steam", label: "Steam", subtitle: "Cliente de Steam ligero: arranque, prioridad, limpieza y ajustes", group: "apps", category: "steam" },
 
-  { id: "maintenance", label: "Mantenimiento", subtitle: "Limpieza, discos, reparación del sistema y drivers", group: "tools" },
+  { id: "cleanup", label: "Limpieza", subtitle: "Libera espacio de Windows y de tus apps en un clic", group: "tools" },
+  { id: "maintenance", label: "Mantenimiento", subtitle: "Discos, reparación del sistema, Defender y drivers", group: "tools" },
   { id: "debloat", label: "Desinstalar apps", subtitle: "Quita las apps preinstaladas que no usas", group: "tools" },
   { id: "backups", label: "Copias", subtitle: "Punto de restauración y deshacer cambios", group: "tools" },
 

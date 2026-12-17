@@ -34,7 +34,7 @@ const QUICK: { go: string; title: string; desc: string; icon: string; block: str
   { go: "appearance", title: "Paletas", desc: "Pinta Windows a tu gusto", block: "personalize", icon: "M12 3a9 9 0 1 0 9 9c0-1.5-1.5-2-3-2h-2a2 2 0 0 1-2-2V6c0-1.5-.5-3-2-3zM7.5 11h.01M9.5 7.5h.01M14.5 7.5h.01" },
   { go: "benchmark", title: "Benchmark", desc: "Mide antes y después", block: "gaming", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { go: "monitor", title: "Monitor", desc: "Tu PC en vivo · Alt+H", block: "gaming", icon: "M3 12h4l3-7 4 14 3-7h4" },
-  { go: "maintenance", title: "Limpiar", desc: "Libera espacio en un clic", block: "tools", icon: "M19 3l-7 7M5 21l3-9 4 4zM14 8l2 2" },
+  { go: "cleanup", title: "Limpiar", desc: "Libera espacio en un clic", block: "tools", icon: "M19 3l-7 7M5 21l3-9 4 4zM14 8l2 2" },
 ];
 
 export function HomePage() {

@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { api, type BloatApp, type CleanCategory, type DnsProvider, type DriveResult } from "../api";
 import { Icon, ICONS } from "../components/Icon";
 import { sysInfo, toast } from "../store";
@@ -46,74 +46,148 @@ function ToolCard(props: { icon: string; title: string; desc: string; action: an
 }
 
 const I = {
-  broom: "M19 3l-7 7M5 21l3-9 4 4zM14 8l2 2",
   disk: "M4 6h16v12H4zM8 14h.01M12 10h4",
   wrench: "M14 7l3-3 3 3-3 3M17 4l-9 9M4 20l5-1 9-9-4-4-9 9z",
   shield: ICONS.shield,
   chip: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
 };
 
-export function MaintenancePage() {
+/** Número que se anima de su valor anterior al nuevo (solo cambia el texto). */
+function CountUp(props: { value: number; format: (n: number) => string }) {
+  const [shown, setShown] = createSignal(0);
+  let from = 0;
+  let raf = 0;
+  createEffect(() => {
+    const to = props.value;
+    const start = performance.now();
+    const begin = from;
+    cancelAnimationFrame(raf);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 650);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setShown(begin + (to - begin) * eased);
+      if (t < 1) raf = requestAnimationFrame(step);
+      else from = to;
+    };
+    raf = requestAnimationFrame(step);
+  });
+  onCleanup(() => cancelAnimationFrame(raf));
+  return <>{props.format(shown())}</>;
+}
+
+const CLEAN_ICON = {
+  windows: "M4 5l7-1v7H4zM13 4l7-1v8h-7zM4 13h7v7l-7-1zM13 13h7v8l-7-1z",
+  apps: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+};
+
+export function CleanupPage() {
   const [cats, setCats] = createSignal<CleanCategory[]>([]);
   const [selected, setSelected] = createSignal<Set<string>>(new Set());
   const [bin, setBin] = createSignal(false);
-  const [drives, setDrives] = createSignal<DriveResult[]>([]);
-  const [repair, setRepair] = createSignal("");
-  const [defender, setDefender] = createSignal("");
+  const [phase, setPhase] = createSignal<"scanning" | "ready" | "cleaning">("scanning");
+  const [freed, setFreed] = createSignal<number | null>(null);
 
   const scan = async () => {
-    const c = await api.cleanScan();
-    setCats(c);
-    setSelected(new Set(c.filter((x) => x.defaultOn && x.bytes > 0).map((x) => x.id)));
+    setPhase("scanning");
+    try {
+      const c = await api.cleanScan();
+      setCats(c);
+      setSelected(new Set(c.filter((x) => x.defaultOn && x.bytes > 0).map((x) => x.id)));
+    } catch (e) {
+      toast(String(e), "error");
+    } finally {
+      setPhase("ready");
+    }
   };
+  onMount(scan);
+
   const total = () => cats().filter((c) => selected().has(c.id)).reduce((a, c) => a + c.bytes, 0);
   const toggle = (id: string) => {
     const s = new Set(selected());
     s.has(id) ? s.delete(id) : s.add(id);
     setSelected(s);
   };
+  const clean = async () => {
+    setPhase("cleaning");
+    try {
+      const n = await api.cleanRun([...selected()], bin());
+      setFreed(n);
+      setBin(false);
+      await scan();
+    } catch (e) {
+      toast(String(e), "error");
+      setPhase("ready");
+    }
+  };
+
+  const Column = (p: { group: "windows" | "apps"; title: string }) => (
+    <section class="clean-col">
+      <h3 class="clean-col-title"><Icon d={CLEAN_ICON[p.group]} size={16} /> {p.title}</h3>
+      <div class="clean-tiles">
+        <For each={cats().filter((c) => c.group === p.group)}>
+          {(c) => (
+            <button
+              class="card clean-tile"
+              classList={{ on: selected().has(c.id), empty: c.bytes === 0 }}
+              disabled={c.bytes === 0}
+              title={c.description}
+              onClick={() => toggle(c.id)}
+            >
+              <span class="ct-name">{c.name}</span>
+              <span class="ct-size">{c.bytes ? fmtBytes(c.bytes) : "Limpio"}</span>
+              <span class="ct-desc">{c.description}</span>
+              <i class="ct-check" />
+            </button>
+          )}
+        </For>
+        <Show when={p.group === "windows"}>
+          <button class="card clean-tile danger" classList={{ on: bin() }} onClick={() => setBin(!bin())}>
+            <span class="ct-name">Papelera</span>
+            <span class="ct-size">Vaciar</span>
+            <span class="ct-desc">Borrado permanente: no se puede deshacer.</span>
+            <i class="ct-check" />
+          </button>
+        </Show>
+      </div>
+    </section>
+  );
 
   return (
     <div class="stack">
-      <ToolCard
-        icon={I.broom}
-        title="Limpiador de archivos basura"
-        desc="Temporales, cachés de Windows Update, miniaturas, fuentes, Discord, Steam y navegadores. Los archivos en uso o de las últimas 24 h se respetan."
-        action={<ActionButton label={cats().length ? "Volver a analizar" : "Analizar"} busyLabel="Analizando…" class="btn-ghost" run={scan} />}
-      >
-        <Show when={cats().length}>
-          <div class="check-list">
-            <For each={cats()}>
-              {(c) => (
-                <label class="check-row" classList={{ dim: c.bytes === 0 }}>
-                  <input type="checkbox" checked={selected().has(c.id)} onChange={() => toggle(c.id)} />
-                  <span class="check-name">{c.name}<small>{c.description}</small></span>
-                  <span class="check-size">{fmtBytes(c.bytes)}</span>
-                </label>
-              )}
-            </For>
-            <label class="check-row">
-              <input type="checkbox" checked={bin()} onChange={(e) => setBin(e.currentTarget.checked)} />
-              <span class="check-name">Vaciar la papelera<small>Borrado permanente: no se puede deshacer.</small></span>
-              <span />
-            </label>
-          </div>
-          <div class="tool-footer">
-            <span>Seleccionado: <b>{fmtBytes(total())}</b></span>
-            <ActionButton
-              label="Limpiar"
-              busyLabel="Limpiando…"
-              disabled={!selected().size && !bin()}
-              run={async () => {
-                const freed = await api.cleanRun([...selected()], bin());
-                toast(`Liberados ${fmtBytes(freed)}`, "ok");
-                await scan();
-              }}
-            />
-          </div>
-        </Show>
-      </ToolCard>
+      <section class="card clean-hero" classList={{ working: phase() !== "ready" }}>
+        <div class="clean-hero-glow" />
+        <div class="clean-amount">
+          <span class="clean-kicker">
+            {phase() === "scanning" ? "Analizando tu PC…" : phase() === "cleaning" ? "Limpiando…" : "Puedes liberar"}
+          </span>
+          <b><CountUp value={total()} format={fmtBytes} /></b>
+          <Show when={freed() !== null}>
+            <span class="clean-freed">✓ Has liberado {fmtBytes(freed()!)}</span>
+          </Show>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-ghost" disabled={phase() !== "ready"} onClick={scan}>Analizar de nuevo</button>
+          <button class="btn btn-accent clean-go" disabled={phase() !== "ready" || (!selected().size && !bin())} onClick={clean}>
+            {phase() === "cleaning" ? <span class="spinner" /> : "Limpiar"}
+          </button>
+        </div>
+      </section>
+      <p class="note">Los archivos en uso o de las últimas 24 h se respetan. Cierra Discord, Steam o Vivaldi para limpiarlos del todo.</p>
+      <div class="clean-cols">
+        <Column group="windows" title="Windows" />
+        <Column group="apps" title="Apps" />
+      </div>
+    </div>
+  );
+}
 
+export function MaintenancePage() {
+  const [drives, setDrives] = createSignal<DriveResult[]>([]);
+  const [repair, setRepair] = createSignal("");
+  const [defender, setDefender] = createSignal("");
+
+  return (
+    <div class="stack">
       <ToolCard
         icon={I.disk}
         title="Optimizar unidades"

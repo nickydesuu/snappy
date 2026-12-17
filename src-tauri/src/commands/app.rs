@@ -186,3 +186,8 @@ pub async fn palette_reset() -> Result<bool> {
     })
     .await
 }
+
+#[tauri::command]
+pub async fn bench_system() -> Result<bench::SystemResult> {
+    blocking(bench::system_bench).await
+}

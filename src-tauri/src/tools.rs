@@ -22,10 +22,24 @@ pub struct CleanCategory {
     pub id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
+    /// «windows» o «apps» (las dos columnas de la página Limpieza).
+    pub group: &'static str,
     pub bytes: u64,
     pub files: u64,
     /// Marcada por defecto en la interfaz.
     pub default_on: bool,
+}
+
+/// Subcarpetas cuyo nombre empieza por `prefix` (p. ej. `webcache_4147`).
+fn dirs_starting(base: &Path, prefix: &str) -> Vec<(PathBuf, Option<&'static str>)> {
+    fs::read_dir(base)
+        .map(|rd| {
+            rd.flatten()
+                .filter(|e| e.file_name().to_string_lossy().to_lowercase().starts_with(prefix))
+                .map(|e| (e.path(), None))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// Carpetas (y patrones de archivo) de cada categoría.
@@ -44,6 +58,12 @@ fn category_paths(id: &str) -> Vec<(PathBuf, Option<&'static str>)> {
         "font_cache" => vec![(windir.join(r"ServiceProfiles\LocalService\AppData\Local\FontCache"), Some("~fontcache"))],
         "crash_dumps" => vec![(local.join("CrashDumps"), None), (windir.join("Minidump"), None), (windir.join(r"LiveKernelReports"), Some(".dmp"))],
         "error_reports" => vec![(PathBuf::from(r"C:\ProgramData\Microsoft\Windows\WER\ReportArchive"), None), (PathBuf::from(r"C:\ProgramData\Microsoft\Windows\WER\ReportQueue"), None)],
+        "delivery_cache" => vec![(windir.join(r"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"), None)],
+        "windows_logs" => vec![(windir.join(r"Logs\CBS"), Some(".log")), (windir.join(r"Logs\DISM"), Some(".log")), (windir.join(r"Logs\WindowsUpdate"), None)],
+        "inet_cache" => vec![(local.join(r"Microsoft\Windows\INetCache"), None)],
+        "spotify" => vec![(local.join(r"Spotify\Storage"), None), (local.join(r"Spotify\Data"), None)],
+        "epic" => dirs_starting(&local.join(r"EpicGamesLauncher\Saved"), "webcache"),
+        "vscode" => ["Cache", "CachedData", "Code Cache", "GPUCache", "logs"].iter().map(|d| (roaming.join("Code").join(d), None)).collect(),
         "discord" => ["discord", "discordptb", "discordcanary"]
             .iter()
             .flat_map(|d| ["Cache", "Code Cache", "GPUCache", r"Service Worker\CacheStorage"].map(|c| (roaming.join(d).join(c), None)))
@@ -79,20 +99,27 @@ fn category_paths(id: &str) -> Vec<(PathBuf, Option<&'static str>)> {
     }
 }
 
-const CATEGORIES: &[(&str, &str, &str, bool)] = &[
-    ("user_temp", "Temporales de usuario", "%TEMP%: restos de instaladores y programas.", true),
-    ("windows_temp", "Temporales de Windows", r"C:\Windows\Temp.", true),
-    ("update_cache", "Caché de Windows Update", "Instaladores de actualizaciones ya aplicadas.", true),
-    ("thumbnails", "Caché de miniaturas e iconos", "Se regenera sola al abrir carpetas.", true),
-    ("font_cache", "Caché de fuentes", "Arregla fuentes que se ven mal. Se regenera al reiniciar.", false),
-    ("crash_dumps", "Volcados de errores", "Archivos .dmp de cuelgues antiguos.", true),
-    ("error_reports", "Informes de errores", "Informes de Windows Error Reporting ya enviados o en cola.", true),
-    ("discord", "Caché de Discord", "Imágenes y vídeos cacheados. Cierra Discord antes.", true),
-    ("steam", "Limpieza de Steam", "Caché web, logs, volcados, redistribuibles sobrantes (_CommonRedist) y descargas a medias.", true),
-    ("steam_orphans", "Restos de juegos de Steam desinstalados", "Cachés de shaders y mods de Workshop de juegos que ya no tienes instalados.", true),
-    ("vivaldi_gpu", "Caché de GPU de Vivaldi", "Shaders y caché gráfica. Arregla parpadeos o gráficos rotos; se regenera sola. Cierra Vivaldi antes.", false),
-    ("vivaldi", "Caché de Vivaldi", "Caché web, de código y de Service Workers. Cierra Vivaldi antes. No borra historial ni contraseñas.", false),
-    ("browser_cache", "Caché de navegadores", "Chrome, Edge, Brave y Vivaldi (perfil principal). No borra contraseñas ni historial.", false),
+/// (id, grupo, nombre, descripción, marcada por defecto)
+const CATEGORIES: &[(&str, &str, &str, &str, bool)] = &[
+    ("user_temp", "windows", "Temporales", "Restos de instaladores y programas (%TEMP%).", true),
+    ("windows_temp", "windows", "Temporales del sistema", r"C:\Windows\Temp.", true),
+    ("update_cache", "windows", "Windows Update", "Instaladores de actualizaciones ya aplicadas.", true),
+    ("delivery_cache", "windows", "Optimización de entrega", "Copias de actualizaciones guardadas para compartir con otros PCs.", true),
+    ("thumbnails", "windows", "Miniaturas e iconos", "Se regeneran solas al abrir carpetas.", true),
+    ("inet_cache", "windows", "Caché de Internet", "Archivos temporales de componentes web de Windows.", true),
+    ("windows_logs", "windows", "Registros de Windows", "Logs de mantenimiento (CBS, DISM, Windows Update).", true),
+    ("crash_dumps", "windows", "Volcados de errores", "Archivos .dmp de cuelgues antiguos.", true),
+    ("error_reports", "windows", "Informes de errores", "Informes ya enviados o en cola.", true),
+    ("font_cache", "windows", "Caché de fuentes", "Arregla fuentes que se ven mal. Se regenera al reiniciar.", false),
+    ("steam", "apps", "Steam", "Caché web, logs, redistribuibles sobrantes y descargas a medias.", true),
+    ("steam_orphans", "apps", "Juegos desinstalados", "Shaders y mods de Workshop de juegos que ya no tienes.", true),
+    ("discord", "apps", "Discord", "Imágenes y vídeos cacheados. Cierra Discord antes.", true),
+    ("spotify", "apps", "Spotify", "Canciones en caché (no borra tus descargas offline del móvil).", true),
+    ("epic", "apps", "Epic Games", "Caché web del launcher.", true),
+    ("vscode", "apps", "VS Code", "Cachés y logs del editor.", true),
+    ("vivaldi", "apps", "Vivaldi", "Caché web. Cierra Vivaldi antes. No borra historial ni contraseñas.", false),
+    ("vivaldi_gpu", "apps", "Vivaldi (GPU)", "Shaders gráficos: arregla parpadeos; se regeneran solos.", false),
+    ("browser_cache", "apps", "Otros navegadores", "Chrome, Edge y Brave (perfil principal). No borra contraseñas.", false),
 ];
 
 fn walk(dir: &Path, prefix: Option<&str>, f: &mut dyn FnMut(&Path, u64)) {
@@ -121,7 +148,7 @@ fn walk(dir: &Path, prefix: Option<&str>, f: &mut dyn FnMut(&Path, u64)) {
 pub fn clean_scan() -> Vec<CleanCategory> {
     CATEGORIES
         .iter()
-        .map(|&(id, name, description, default_on)| {
+        .map(|&(id, group, name, description, default_on)| {
             let (mut bytes, mut files) = (0, 0);
             for (dir, px) in category_paths(id) {
                 walk(&dir, px, &mut |_, len| {
@@ -129,7 +156,7 @@ pub fn clean_scan() -> Vec<CleanCategory> {
                     files += 1;
                 });
             }
-            CleanCategory { id, name, description, bytes, files, default_on }
+            CleanCategory { id, name, description, group, bytes, files, default_on }
         })
         .collect()
 }
@@ -455,4 +482,37 @@ pub async fn dns_set(id: String) -> Result<()> {
     ))
     .await
     .map(|_| ())
+}
+
+// ═════════════ Instalar apps (winget) ═════════════
+
+/// Apps que Snappy sabe instalar: id → (nombre, id de winget).
+const INSTALLABLE: &[(&str, &str, &str)] = &[("vivaldi", "Vivaldi", "Vivaldi.Vivaldi"), ("steam", "Steam", "Valve.Steam")];
+
+pub fn app_installed(id: &str) -> bool {
+    match id {
+        "vivaldi" => env_path("LOCALAPPDATA").is_some_and(|l| l.join(r"Vivaldi\Application\vivaldi.exe").exists())
+            || Path::new(r"C:\Program Files\Vivaldi\Application\vivaldi.exe").exists(),
+        "steam" => steam_path().is_some(),
+        _ => false,
+    }
+}
+
+/// Descarga e instala (o actualiza) la app con winget: bajado de la fuente
+/// oficial y con el hash verificado por Windows.
+pub async fn install_app(id: String) -> Result<String> {
+    let &(_, name, pkg) = INSTALLABLE
+        .iter()
+        .find(|a| a.0 == id)
+        .ok_or_else(|| SnappyError::Command("App desconocida".into()))?;
+    let common = ["--id", pkg, "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
+    let verb = if app_installed(&id) { "upgrade" } else { "install" };
+    let mut args = vec![verb];
+    args.extend(common);
+    match system::run_hidden("winget.exe", &args).await {
+        Ok(_) => Ok(if verb == "install" { format!("{name} instalado") } else { format!("{name} actualizado") }),
+        // winget devuelve error si ya está en la última versión: no es un fallo.
+        Err(e) if verb == "upgrade" => Ok(format!("{name} ya está al día ({e})").chars().take(80).collect()),
+        Err(e) => Err(e),
+    }
 }

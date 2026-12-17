@@ -1,5 +1,80 @@
 [
   {
+    "id": "assettocorsa",
+    "name": "Assetto Corsa",
+    "format": "ini",
+    "config": ["%DOCUMENTS%\\Assetto Corsa\\cfg\\video.ini"],
+    "companions": [
+      { "name": "Content Manager", "path": "%LOCALAPPDATA%\\AcTools Content Manager" },
+      { "name": "Custom Shaders Patch", "path": "%STEAM%\\steamapps\\common\\assettocorsa\\extension" }
+    ],
+    "options": [
+      {
+        "id": "graphics",
+        "label": "Gráficos",
+        "description": "No Hesi: pensado para servidores con mucho tráfico (reflejos y sombras ligeros, sin humo en retrovisores). Máx. FPS: todo al mínimo y sin postprocesado.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "nohesi", "label": "No Hesi", "writes": [
+            ["VIDEO", "SHADOW_MAP_SIZE", "2048"],
+            ["CUBEMAP", "FACES_PER_FRAME", "1"],
+            ["CUBEMAP", "SIZE", "512"],
+            ["CUBEMAP", "FARPLANE", "500"],
+            ["MIRROR", "HQ", "0"],
+            ["EFFECTS", "MOTION_BLUR", "0"],
+            ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"],
+            ["EFFECTS", "SMOKE", "1"],
+            ["POST_PROCESS", "DOF", "0"],
+            ["POST_PROCESS", "HEAT_SHIMMER", "0"],
+            ["POST_PROCESS", "RAYS_OF_GOD", "0"]
+          ] },
+          { "id": "maxfps", "label": "Máx. FPS", "writes": [
+            ["VIDEO", "SHADOW_MAP_SIZE", "1024"],
+            ["CUBEMAP", "FACES_PER_FRAME", "1"],
+            ["CUBEMAP", "SIZE", "256"],
+            ["CUBEMAP", "FARPLANE", "300"],
+            ["MIRROR", "HQ", "0"],
+            ["EFFECTS", "MOTION_BLUR", "0"],
+            ["EFFECTS", "RENDER_SMOKE_IN_MIRROR", "0"],
+            ["EFFECTS", "SMOKE", "0"],
+            ["POST_PROCESS", "ENABLED", "0"]
+          ] }
+        ]
+      },
+      {
+        "id": "vsync",
+        "label": "VSync",
+        "description": "Desactivado = menos input lag al volante.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "off", "label": "Desactivado", "writes": [["VIDEO", "VSYNC", "0"]] }
+        ]
+      },
+      {
+        "id": "aa",
+        "label": "Antialiasing",
+        "description": "MSAA 2x y filtrado 8x: casi igual de nítido y bastante más ligero que 4x/16x.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "light", "label": "Ligero", "writes": [["VIDEO", "AASAMPLES", "2"], ["VIDEO", "ANISOTROPIC", "8"]] }
+        ]
+      },
+      {
+        "id": "fullscreen",
+        "label": "Modo de pantalla",
+        "description": "Pantalla completa exclusiva: menos latencia que en ventana.",
+        "choices": [
+          { "id": "keep", "label": "Sin cambios" },
+          { "id": "fullscreen", "label": "Pantalla completa", "writes": [["VIDEO", "FULLSCREEN", "1"]] }
+        ]
+      }
+    ],
+    "presets": {
+      "No Hesi": { "graphics": "nohesi", "vsync": "off" },
+      "Máx. FPS": { "graphics": "maxfps", "vsync": "off", "aa": "light" }
+    }
+  },
+  {
     "id": "fortnite",
     "name": "Fortnite",
     "format": "ini",

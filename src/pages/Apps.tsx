@@ -1,6 +1,7 @@
-import { createSignal, For } from "solid-js";
+import { createResource, createSignal, For, Show } from "solid-js";
 import { api } from "../api";
 import { PackPage } from "../components/Packs";
+import { Icon } from "../components/Icon";
 import { fmtBytes } from "./Tools";
 import { sectionById } from "../sections";
 import { toast } from "../store";
@@ -33,21 +34,54 @@ const clean = async (id: string, name: string) => {
   toast(`${name}: liberados ${fmtBytes(freed)}`, "ok");
 };
 
+/** Cabecera de la app: estado, instalar/actualizar con winget y acciones rápidas. */
+function AppHero(props: { id: string; name: string; tagline: string; icon: string; children?: any }) {
+  const [installed, { refetch }] = createResource(() => api.appInstalled(props.id));
+  const [busy, setBusy] = createSignal(false);
+  const install = async () => {
+    setBusy(true);
+    try {
+      toast(await api.installApp(props.id), "ok");
+      refetch();
+    } catch (e) {
+      toast(`${props.name}: ${e}`, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section class="card app-hero">
+      <div class="app-hero-glow" />
+      <div class="app-logo"><Icon d={props.icon} size={34} /></div>
+      <div class="app-hero-text">
+        <div class="app-hero-title">
+          <h2>{props.name}</h2>
+          <Show when={installed() !== undefined}>
+            <span class="app-status" classList={{ ok: installed() }}>{installed() ? "Instalado" : "No instalado"}</span>
+          </Show>
+        </div>
+        <p>{props.tagline}</p>
+      </div>
+      <div class="app-hero-actions">
+        <button class="btn btn-accent" disabled={busy()} onClick={install}>
+          {busy() ? <><span class="spinner" /> {installed() ? "Actualizando…" : "Descargando…"}</> : installed() ? "Actualizar" : "Descargar e instalar"}
+        </button>
+        {props.children}
+      </div>
+    </section>
+  );
+}
+
+const VIVALDI_ICON = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9l4 7 4-7";
+const STEAM_ICON = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 8.5a2.5 2.5 0 1 1 0 .01M8 15l4-2";
+
 export function VivaldiPage() {
   return (
     <div class="stack">
-      <div class="card tool">
-        <div class="action-card flat">
-          <div class="action-text">
-            <div class="tweak-name">Herramientas de Vivaldi</div>
-            <div class="tweak-desc">
-              Las directivas se aplican al reiniciar Vivaldi; compruébalas en <code>vivaldi://policy</code>. Para la interfaz
-              ligera y los flags, cierra Vivaldi antes de activarlos.
-            </div>
-          </div>
-          <RunButton label="Limpiar caché de Vivaldi" run={() => clean("vivaldi", "Vivaldi")} />
-        </div>
-      </div>
+      <AppHero id="vivaldi" name="Vivaldi" icon={VIVALDI_ICON}
+        tagline="Las directivas se aplican al reiniciar Vivaldi (compruébalas en vivaldi://policy). Para la interfaz y los flags, ciérralo antes.">
+        <RunButton label="Limpiar caché" run={() => clean("vivaldi", "Vivaldi")} />
+      </AppHero>
       <PackPage section={sectionById("vivaldi")} />
       <Checklist
         title="Ajustes recomendados dentro de Vivaldi"
@@ -67,21 +101,12 @@ export function VivaldiPage() {
 export function SteamPage() {
   return (
     <div class="stack">
-      <div class="card tool">
-        <div class="action-card flat">
-          <div class="action-text">
-            <div class="tweak-name">Herramientas de Steam</div>
-            <div class="tweak-desc">
-              Reiniciar el web helper libera la RAM que acumula la tienda/biblioteca sin cerrar Steam ni tus juegos.
-              La limpieza borra caché web, logs, volcados, redistribuibles sobrantes y descargas a medias.
-            </div>
-          </div>
-          <div class="row-gap">
-            <RunButton label="Reiniciar web helper" run={async () => { await api.steamRestartWebhelper(); toast("steamwebhelper reiniciado", "ok"); }} />
-            <RunButton label="Limpiar Steam" run={() => clean("steam", "Steam")} />
-          </div>
-        </div>
-      </div>
+      <AppHero id="steam" name="Steam" icon={STEAM_ICON}
+        tagline="Steam no tiene opción para salir del todo al cerrar con la X: usa «Cerrar del todo» y deja de consumir RAM en la bandeja.">
+        <RunButton label="Cerrar del todo" run={async () => { await api.steamShutdown(); toast("Steam se está cerrando por completo", "ok"); }} />
+        <RunButton label="Liberar RAM" run={async () => { await api.steamRestartWebhelper(); toast("Navegador de Steam reiniciado: RAM liberada", "ok"); }} />
+        <RunButton label="Limpiar" run={() => clean("steam", "Steam")} />
+      </AppHero>
       <PackPage section={sectionById("steam")} />
       <Checklist
         title="Ajustes recomendados dentro de Steam"

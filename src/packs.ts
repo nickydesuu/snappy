@@ -58,7 +58,7 @@ export const PACKS: Record<string, Pack[]> = {
     { id: "minimal", title: "Barra minimal", desc: "Solo tus apps: sin búsqueda, vista de tareas, widgets ni globos.", icon: I.minus, tweaks: ["taskbar_hide_search", "taskbar_hide_taskview", "taskbar_no_widgets", "taskbar_no_badges"] },
     { id: "invisible", title: "Barra invisible", desc: "Se esconde sola y es más transparente cuando aparece.", icon: I.ghost, tweaks: ["taskbar_autohide", "taskbar_more_transparent"] },
     { id: "classic", title: "Estilo clásico", desc: "Iconos a la izquierda y ventanas con su nombre, como en Windows 10.", icon: I.win10, tweaks: ["taskbar_align_left", "taskbar_never_combine"] },
-    { id: "power", title: "Para power users", desc: "«Finalizar tarea», segundos en el reloj e Inicio con más anclados.", icon: I.wrench, tweaks: ["taskbar_end_task", "taskbar_seconds", "start_more_pins"] },
+    { id: "power", title: "Para power users", desc: "«Finalizar tarea», segundos en el reloj, miniaturas al instante e Inicio con más anclados.", icon: I.wrench, tweaks: ["taskbar_end_task", "taskbar_seconds", "start_more_pins", "taskbar_fast_thumbnails"] },
   ],
   explorer: [
     { id: "classic_menu", title: "Menú clásico", desc: "El clic derecho completo de siempre, sin «Mostrar más opciones».", icon: I.menu, tweaks: ["classic_context_menu"] },
@@ -83,8 +83,10 @@ export const PACKS: Record<string, Pack[]> = {
   ],
   network: [
     { id: "ping", title: "Ping bajo", desc: "Paquetes al instante: sin Nagle, sin límites y adaptador en baja latencia.", icon: I.wifi, tweaks: ["network_throttling_off", "nagle_off", "nic_low_latency"] },
+    { id: "bandwidth", title: "Tu ancho de banda", desc: "Windows deja de usar tu subida para repartir actualizaciones a otros PCs.", icon: I.globe, tweaks: ["delivery_optimization_p2p_off"] },
   ],
   system: [
+    { id: "no_waits", title: "Sin esperas", desc: "Apps de inicio al momento, apagado en segundos y sin reinicios sorpresa de Windows Update.", icon: I.clock, tweaks: ["startup_no_delay", "fast_shutdown", "wu_no_auto_reboot"] },
     { id: "light_windows", title: "Windows ligero", desc: "Menos servicios y tareas de fondo, menús instantáneos y disco más rápido.", icon: I.leaf, tweaks: ["reduce_background_services", "windows_services_debloat", "menu_show_delay", "ntfs_optimize", "large_system_cache_off"] },
     { id: "browsers", title: "Navegadores ligeros", desc: "Chrome, Edge, Brave y Vivaldi se cierran de verdad al cerrarlos.", icon: I.globe, tweaks: ["browser_background_off"] },
     { id: "space", title: "Más espacio y RAM", desc: "Sin hibernación (varios GB libres) ni compresión de memoria innecesaria.", icon: I.disk, tweaks: ["hibernation_off", "memory_compression_off"] },
@@ -100,7 +102,7 @@ export const PACKS: Record<string, Pack[]> = {
     { id: "aim", title: "Puntería 1:1", desc: "El ratón se mueve exactamente lo que tú lo mueves, sin aceleración.", icon: I.mouse, tweaks: ["raw_mouse"] },
   ],
   gaming: [
-    { id: "gamer", title: "Modo jugador", desc: "Sin Game Bar ni grabación de fondo y tus juegos con prioridad alta automática.", icon: I.pad, tweaks: ["game_bar_off", "game_enhancers"] },
+    { id: "gamer", title: "Modo jugador", desc: "Sin Game Bar ni grabación de fondo, juegos con prioridad alta y sin el aviso de Shift ×5.", icon: I.pad, tweaks: ["game_bar_off", "game_enhancers", "no_sticky_keys"] },
   ],
   vivaldi: [
     { id: "viv_light", title: "Vivaldi ligero", desc: "Pestañas que hibernan, sin procesos al cerrar, sin corrector y en batería ahorra.", icon: I.leaf,
@@ -110,5 +112,6 @@ export const PACKS: Record<string, Pack[]> = {
   ],
   steam: [
     { id: "steam_quiet", title: "Steam que no molesta", desc: "Arranca en la bandeja y su navegador interno nunca le quita CPU a tu juego.", icon: I.tray, tweaks: ["steam_silent_start", "steam_webhelper_low_priority"] },
+    { id: "steam_fast", title: "Descargas rápidas", desc: "Más conexiones a la vez y sin HTTP/2: a mucha gente le multiplica la velocidad de descarga.", icon: I.rocket, tweaks: ["steam_fast_downloads"] },
   ],
 };

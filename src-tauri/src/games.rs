@@ -43,7 +43,16 @@ struct GameDef {
     config: Vec<String>,
     options: Vec<GameOption>,
     #[serde(default)]
+    companions: Vec<Companion>,
+    #[serde(default)]
     presets: HashMap<String, HashMap<String, String>>,
+}
+
+/// Programa que acompaña al juego (p. ej. Content Manager): se detecta por su carpeta.
+#[derive(Deserialize)]
+struct Companion {
+    name: String,
+    path: String,
 }
 
 fn defs() -> &'static [GameDef] {
@@ -252,6 +261,8 @@ pub struct GameStatus {
     pub presets: HashMap<String, HashMap<String, String>>,
     pub has_backup: bool,
     pub read_only: bool,
+    /// Programas asociados que tienes instalados.
+    pub companions: Vec<String>,
 }
 
 fn get_value(format: &str, text: &str, section: &str, key: &str) -> Option<String> {
@@ -287,6 +298,12 @@ pub fn list() -> Vec<GameStatus> {
                 options: d.options.clone(),
                 current,
                 presets: d.presets.clone(),
+                companions: d
+                    .companions
+                    .iter()
+                    .filter(|c| expand_env(&c.path).is_some_and(|p| Path::new(&p).exists()))
+                    .map(|c| c.name.clone())
+                    .collect(),
             }
         })
         .collect()

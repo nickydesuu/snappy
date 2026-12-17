@@ -34,13 +34,14 @@
 | ⚡ **FPS y latencia** | Planificador multimedia (MMCSS), plan *Máximo rendimiento* sin Core Parking, interrupciones MSI, modelo Flip, HAGS, temporizador global, perfiles para NVIDIA, AMD e Intel. |
 | 🌐 **Red** | Nagle desactivado, sin Network Throttling, adaptador en baja latencia (EEE, moderación de interrupciones, LSO) y selector de DNS con test de latencia real. |
 | 🧹 **Sistema y privacidad** | Servicios innecesarios, SysMain, compresión de memoria, NTFS, hibernación, navegadores sin procesos en segundo plano, OneDrive, telemetría, ID de publicidad e historial de actividad. |
-| 🎮 **Juegos** | Perfiles editables para **Fortnite, Valorant, Apex Legends, CS2 y Rocket League** (FPS, modo de renderizado, resoluciones estiradas, efectos competitivos) con copia de seguridad, prioridad alta automática y Game Bar fuera. |
-| 📊 **Snappy Benchmark** | Prueba de CPU (1 núcleo y multihilo) y de GPU sin límite de VSync: FPS medios, 1 % y 0,1 % lows, % de tirones y gráfica de frametimes, con historial para comparar antes/después. |
+| 🎮 **Juegos** | Fichas que muestran si tienes cada juego y cómo está configurado; al pulsar *Optimizar* se abre su ventana. Perfiles para **Assetto Corsa** (presets *No Hesi* y *Máx. FPS*, detecta **Content Manager** y **Custom Shaders Patch**), **Fortnite, Valorant, Apex Legends, CS2 y Rocket League**, con copia de seguridad, prioridad alta automática y Game Bar fuera. |
+| 📊 **Snappy Benchmark** | **Puntuación Snappy** con nivel (de *Básico* a *Bestia*) a partir de CPU (1 núcleo y multihilo), GPU sin VSync (FPS medios, mínimos, 1 % y 0,1 % lows, frametime, consistencia y tirones), ancho de banda de **RAM** y velocidad de **disco**. Al acabar te lleva solo a los resultados y guarda un historial para comparar antes/después. |
 | 🖥️ **Monitor · Alt+H** | CPU, frecuencia, GPU, VRAM, RAM y temperatura en vivo con detección de *thermal throttling* y cuellos de botella, más un overlay en juego que deja pasar los clics. |
-| 🧰 **Mantenimiento** | Limpiador de basura y cachés (Windows Update, miniaturas, fuentes, Discord, Steam, navegadores), TRIM/desfragmentación, SFC + DISM, reparación de Defender, asistente de drivers y desinstalador de bloatware seguro. |
-| 🧩 **Apps** | **Vivaldi** (hibernación de pestañas, procesos, flags, scroll suave, interfaz y caché de GPU) y **Steam** (arranque silencioso, prioridad baja del web helper y limpieza de restos de juegos desinstalados). |
+| 🧹 **Limpieza** | Cuánto puedes liberar de un vistazo, separado en **Windows** (temporales, Windows Update, optimización de entrega, miniaturas, logs, volcados...) y **apps** (Steam, Discord, Spotify, Epic, VS Code, Vivaldi, navegadores). |
+| 🧰 **Mantenimiento** | TRIM/desfragmentación, SFC + DISM, reparación de Defender, asistente de drivers y desinstalador de bloatware seguro. |
+| 🧩 **Apps** | **Vivaldi** (hibernación de pestañas, procesos, flags, scroll suave, interfaz y caché de GPU) y **Steam** (arranque silencioso, web helper en prioridad baja, **descargas más rápidas** y botón para **cerrarlo del todo**). Ambas se instalan o actualizan con un clic. |
 
-Con **103 tweaks**, buscador global (`Ctrl+K`), escala automática según tu pantalla (`Ctrl +` / `Ctrl −`) y actualizaciones automáticas firmadas desde *Ajustes* (`Ctrl+,`).
+Con **110 tweaks**, buscador global (`Ctrl+K`), escala automática según tu pantalla (`Ctrl +` / `Ctrl −`) y actualizaciones automáticas firmadas desde *Ajustes* (`Ctrl+,`).
 
 ## Cómo funciona
 
@@ -87,7 +88,7 @@ npm run tauri build    # instalador en src-tauri/target/release/bundle
 Publicar una versión (la GitHub Action compila, firma y publica la Release; las apps instaladas se actualizan desde *Ajustes*):
 
 ```powershell
-npm run release -- 0.2.0
+npm run release -- 0.4.0
 ```
 
 ## Licencia

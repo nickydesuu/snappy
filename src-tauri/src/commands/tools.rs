@@ -86,3 +86,18 @@ pub async fn game_restore(id: String) -> Result<usize> {
 pub async fn steam_restart_webhelper() -> Result<()> {
     blocking(tweaks::restart_steam_webhelper).await
 }
+
+#[tauri::command]
+pub fn app_installed(id: String) -> bool {
+    tools::app_installed(&id)
+}
+
+#[tauri::command]
+pub async fn install_app(id: String) -> Result<String> {
+    tools::install_app(id).await
+}
+
+#[tauri::command]
+pub async fn steam_shutdown() -> Result<()> {
+    blocking(tweaks::shutdown_steam).await
+}

@@ -85,6 +85,7 @@ fn main() {
             app::hw_snapshot,
             app::toggle_overlay,
             app::bench_cpu,
+            app::bench_system,
             app::bench_save,
             app::bench_history,
             app::bench_clear,
@@ -106,6 +107,9 @@ fn main() {
             tool_cmds::game_apply,
             tool_cmds::game_restore,
             tool_cmds::steam_restart_webhelper,
+            tool_cmds::steam_shutdown,
+            tool_cmds::app_installed,
+            tool_cmds::install_app,
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar Snappy");

@@ -69,6 +69,9 @@ pub static TWEAKS: &[Tweak] = &[
             dw(Hive::HKLM, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\steamwebhelper.exe\PerfOptions", "CpuPriorityClass", 5),
             dw(Hive::HKLM, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\steamwebhelper.exe\PerfOptions", "IoPriority", 1),
         ])),
+    tw("steam_fast_downloads", Steam, "Descargas de Steam más rápidas",
+        "Desactiva HTTP/2 en las descargas y deja que Steam abra más conexiones a la vez (archivo steam_dev.cfg). A mucha gente le multiplica la velocidad; si a ti no, quítalo. Reinicia Steam para aplicarlo.",
+        Custom(STEAM_FAST_DL)),
 ];
 
 // ───────── Vivaldi: edición de Preferences / Local State ─────────
@@ -285,10 +288,64 @@ const STEAM_SILENT: CustomOps = CustomOps {
     },
 };
 
+// Variables de consola de Steam que se cargan al arrancar desde `steam_dev.cfg`.
+const FAST_DL_ID: &str = "steam_fast_downloads";
+const FAST_DL_LINES: &[&str] = &["@nClientDownloadEnableHTTP2PlatformWindows 0", "@fDownloadRateImprovementToAddAnotherConnection 1.0"];
+
+fn steam_dev_cfg() -> Result<PathBuf> {
+    crate::tools::steam_path()
+        .map(|p| p.join("steam_dev.cfg"))
+        .ok_or_else(|| SnappyError::Command("Steam no está instalado".into()))
+}
+
+const STEAM_FAST_DL: CustomOps = CustomOps {
+    apply: || {
+        let p = steam_dev_cfg()?;
+        let previous = std::fs::read_to_string(&p).ok();
+        if !backup::has_state(FAST_DL_ID) {
+            backup::save_state(FAST_DL_ID, &previous)?;
+        }
+        // Conservamos las líneas que ya tuvieras y sustituimos solo las nuestras.
+        let mut lines: Vec<String> = previous
+            .unwrap_or_default()
+            .lines()
+            .filter(|l| !FAST_DL_LINES.iter().any(|f| l.trim().starts_with(f.split(' ').next().unwrap_or(f))))
+            .map(String::from)
+            .collect();
+        lines.extend(FAST_DL_LINES.iter().map(|s| s.to_string()));
+        std::fs::write(&p, lines.join("\r\n") + "\r\n")?;
+        Ok(())
+    },
+    revert: || {
+        let p = steam_dev_cfg()?;
+        match backup::load_state::<Option<String>>(FAST_DL_ID).flatten() {
+            Some(original) => std::fs::write(&p, original)?,
+            None => {
+                let _ = std::fs::remove_file(&p);
+            }
+        }
+        backup::clear_state(FAST_DL_ID);
+        Ok(())
+    },
+    detect: || {
+        steam_dev_cfg()
+            .ok()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .is_some_and(|s| FAST_DL_LINES.iter().all(|l| s.contains(l)))
+    },
+};
+
 /// Reinicia solo el navegador interno de Steam: libera la RAM que haya
 /// acumulado sin cerrar Steam ni los juegos.
 pub fn restart_steam_webhelper() -> Result<()> {
     system::run("taskkill.exe", &["/F", "/IM", "steamwebhelper.exe"]).map(|_| ())
+}
+
+/// Cierra Steam por completo (como Steam → Salir), sin dejarlo en la bandeja.
+pub fn shutdown_steam() -> Result<()> {
+    let exe = steam_exe().ok_or_else(|| SnappyError::Command("Steam no está instalado".into()))?;
+    std::process::Command::new(exe).arg("-shutdown").spawn()?;
+    Ok(())
 }
 
 #[cfg(test)]

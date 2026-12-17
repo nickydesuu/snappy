@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Match, onCleanup, onMount, Show, Switch } from "solid-js";
+import { createEffect, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
 import { api } from "./api";
 import { loadSettings, stepScale } from "./appSettings";
 import { CommandPalette } from "./components/CommandPalette";
@@ -17,7 +17,7 @@ import { MonitorPage, Overlay } from "./pages/Monitor";
 import { BackupsPage, HomePage, PageHeader } from "./pages/Pages";
 import { ModesPage } from "./pages/Profiles";
 import { SettingsPage } from "./pages/Settings";
-import { DebloatPage, DnsCard, MaintenancePage } from "./pages/Tools";
+import { CleanupPage, DebloatPage, DnsCard, MaintenancePage } from "./pages/Tools";
 import { groupOf, sectionById } from "./sections";
 import { goTo, page, paletteOpen, refreshAll, setPaletteOpen, setStatus, toast } from "./store";
 import { checkForUpdates } from "./updater";
@@ -33,6 +33,9 @@ export default function App() {
 
 function MainApp() {
   const section = () => sectionById(page());
+  let content!: HTMLElement;
+  // Cada página empieza arriba (si no, hereda el scroll de la anterior).
+  createEffect(on(page, () => content?.scrollTo({ top: 0 })));
 
   const onKey = (e: KeyboardEvent) => {
     if (!e.ctrlKey) return;
@@ -75,7 +78,7 @@ function MainApp() {
       <Sidebar />
       <div class="main">
         <TitleBar />
-        <main class={`content block-${groupOf(section()).block}`}>
+        <main ref={content} class={`content block-${groupOf(section()).block}`}>
           {/* `keyed` recrea el nodo al cambiar de página → se reproduce la animación de entrada */}
           <Show when={section()} keyed>
             {(s) => (
@@ -97,6 +100,7 @@ function MainApp() {
                   <Match when={s.id === "steam"}><SteamPage /></Match>
                   <Match when={s.id === "benchmark"}><BenchmarkPage /></Match>
                   <Match when={s.id === "monitor"}><MonitorPage /></Match>
+                  <Match when={s.id === "cleanup"}><CleanupPage /></Match>
                   <Match when={s.id === "maintenance"}><MaintenancePage /></Match>
                   <Match when={s.id === "debloat"}><DebloatPage /></Match>
                   <Match when={s.id === "backups"}><BackupsPage /></Match>

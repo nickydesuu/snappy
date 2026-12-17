@@ -64,6 +64,92 @@ pub fn cpu_bench() -> CpuResult {
     CpuResult { single: (single / 10.0).round(), multi: (multi / 10.0).round(), threads }
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemResult {
+    /// Copia de memoria en GB/s.
+    pub mem_gbps: f64,
+    pub disk_write_mbps: f64,
+    pub disk_read_mbps: f64,
+}
+
+fn round1(x: f64) -> f64 {
+    (x * 10.0).round() / 10.0
+}
+
+/// Ancho de banda de RAM: copia un bloque de 256 MB una y otra vez.
+fn memory_bandwidth() -> f64 {
+    const N: usize = 256 << 20;
+    let src = vec![1u8; N];
+    let mut dst = vec![0u8; N];
+    dst.copy_from_slice(&src); // calentamiento: se tocan todas las páginas
+    let start = Instant::now();
+    let mut copies = 0u64;
+    while start.elapsed() < Duration::from_millis(900) {
+        dst.copy_from_slice(black_box(&src));
+        black_box(&dst);
+        copies += 1;
+    }
+    copies as f64 * N as f64 / start.elapsed().as_secs_f64() / 1e9
+}
+
+/// Velocidad real del disco: 512 MB sin pasar por la caché de Windows
+/// (FILE_FLAG_NO_BUFFERING), así no salen cifras infladas por la RAM.
+fn disk_speed() -> Result<(f64, f64)> {
+    use std::alloc::{alloc_zeroed, dealloc, Layout};
+    use std::io::{Read, Write};
+    use std::os::windows::fs::OpenOptionsExt;
+    const NO_BUFFERING: u32 = 0x2000_0000;
+    const WRITE_THROUGH: u32 = 0x8000_0000;
+    const CHUNK: usize = 4 << 20;
+    const CHUNKS: usize = 128;
+
+    // Sin caché, el búfer tiene que estar alineado al tamaño de sector.
+    let layout = Layout::from_size_align(CHUNK, 4096).expect("layout válido");
+    // SAFETY: tamaño > 0; se libera al final con el mismo layout.
+    let ptr = unsafe { alloc_zeroed(layout) };
+    if ptr.is_null() {
+        return Err(crate::error::SnappyError::Command("Sin memoria para la prueba de disco".into()));
+    }
+    // SAFETY: `ptr` apunta a CHUNK bytes válidos durante toda la función.
+    let buf = unsafe { std::slice::from_raw_parts_mut(ptr, CHUNK) };
+    buf.iter_mut().enumerate().for_each(|(i, b)| *b = i as u8);
+
+    let path = std::env::temp_dir().join("snappy-bench.tmp");
+    let result = (|| -> Result<(f64, f64)> {
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .custom_flags(NO_BUFFERING | WRITE_THROUGH)
+            .open(&path)?;
+        let t = Instant::now();
+        for _ in 0..CHUNKS {
+            f.write_all(buf)?;
+        }
+        let write = (CHUNK * CHUNKS) as f64 / t.elapsed().as_secs_f64() / 1e6;
+        drop(f);
+
+        let mut f = std::fs::OpenOptions::new().read(true).custom_flags(NO_BUFFERING).open(&path)?;
+        let t = Instant::now();
+        for _ in 0..CHUNKS {
+            f.read_exact(buf)?;
+        }
+        let read = (CHUNK * CHUNKS) as f64 / t.elapsed().as_secs_f64() / 1e6;
+        Ok((write, read))
+    })();
+    let _ = std::fs::remove_file(&path);
+    // SAFETY: mismo puntero y layout que en la reserva.
+    unsafe { dealloc(ptr, layout) };
+    result
+}
+
+pub fn system_bench() -> Result<SystemResult> {
+    let mem = memory_bandwidth();
+    let (write, read) = disk_speed()?;
+    Ok(SystemResult { mem_gbps: round1(mem), disk_write_mbps: write.round(), disk_read_mbps: read.round() })
+}
+
 const FILE: &str = "benchmarks.json";
 
 /// Guarda un resultado completo (CPU + GPU) y devuelve el historial.
@@ -89,3 +175,5 @@ pub fn clear() -> Result<()> {
     let _ = std::fs::remove_file(backup::data_file(FILE));
     Ok(())
 }
+
+

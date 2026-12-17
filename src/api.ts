@@ -32,7 +32,7 @@ export interface Settings { checkUpdates: boolean; uiScale: number; overlayCorne
 
 export interface PaletteState { color: string | null; taskbar: boolean; borders: boolean; custom: boolean }
 
-export interface CleanCategory { id: string; name: string; description: string; bytes: number; files: number; defaultOn: boolean }
+export interface CleanCategory { id: string; name: string; description: string; group: "windows" | "apps"; bytes: number; files: number; defaultOn: boolean }
 export interface DriveResult { letter: string; media: string; action: string; ok: boolean }
 export interface BloatApp { id: string; name: string; description: string; installed: boolean }
 export interface DnsProvider { id: string; name: string; primary: string; secondary: string; pingMs: number | null }
@@ -42,12 +42,16 @@ export interface GameOption { id: string; label: string; description: string; ch
 export interface GameStatus {
   id: string; name: string; detected: boolean; files: string[]; options: GameOption[];
   current: Record<string, string>; presets: Record<string, Record<string, string>>;
-  hasBackup: boolean; readOnly: boolean;
+  hasBackup: boolean; readOnly: boolean; companions: string[];
 }
 
 export interface CpuResult { single: number; multi: number; threads: number }
-export interface GpuResult { avgFps: number; low1: number; low01: number; stutterPct: number; frames: number; frametimes: number[] }
-export interface BenchResult { date: string; label: string; cpu: CpuResult; gpu: GpuResult }
+export interface GpuResult {
+  avgFps: number; low1: number; low01: number; stutterPct: number; frames: number; frametimes: number[];
+  avgFrametime?: number; minFps?: number; consistency?: number;
+}
+export interface SystemResult { memGbps: number; diskWriteMbps: number; diskReadMbps: number }
+export interface BenchResult { date: string; label: string; score?: number; cpu: CpuResult; gpu: GpuResult; sys?: SystemResult }
 
 export interface Snapshot {
   cpu: number | null; cpuMhz: number | null; gpu: number | null; vramGb: number | null;
@@ -81,6 +85,7 @@ export const api = {
   hwSnapshot: () => invoke<Snapshot>("hw_snapshot"),
   toggleOverlay: () => invoke<boolean>("toggle_overlay"),
   benchCpu: () => invoke<CpuResult>("bench_cpu"),
+  benchSystem: () => invoke<SystemResult>("bench_system"),
   benchSave: (result: BenchResult) => invoke<BenchResult[]>("bench_save", { result }),
   benchHistory: () => invoke<BenchResult[]>("bench_history"),
   benchClear: () => invoke<void>("bench_clear"),
@@ -102,4 +107,7 @@ export const api = {
     invoke<number>("game_apply", { id, choices, readOnly }),
   gameRestore: (id: string) => invoke<number>("game_restore", { id }),
   steamRestartWebhelper: () => invoke<void>("steam_restart_webhelper"),
+  steamShutdown: () => invoke<void>("steam_shutdown"),
+  appInstalled: (id: string) => invoke<boolean>("app_installed", { id }),
+  installApp: (id: string) => invoke<string>("install_app", { id }),
 };

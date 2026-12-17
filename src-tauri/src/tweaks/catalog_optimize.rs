@@ -87,6 +87,9 @@ pub static TWEAKS: &[Tweak] = &[
     Tweak { risk: RISKY, ..tw("lso_off", Network, "Desactivar Large Send Offload (LSO)",
         "La CPU trocea los paquetes en vez de la tarjeta: latencia más predecible. Puede subir un poco el uso de CPU en descargas grandes.",
         Custom(custom::LSO)) },
+    tw("delivery_optimization_p2p_off", Network, "Sin compartir actualizaciones por P2P",
+        "Windows deja de subir trozos de actualizaciones a otros PCs de Internet con tu conexión. Tu subida queda libre para juegos y llamadas.",
+        Registry(&[dw(HKLM, r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0)])),
 
     // ═════════════ Sistema y calidad de vida ═════════════
     Tweak { restart_pc: true, ..tw("reduce_background_services", System, "Reducir actividad en segundo plano",
@@ -119,6 +122,23 @@ pub static TWEAKS: &[Tweak] = &[
     Tweak { restart_pc: true, ..tw("menu_show_delay", System, "Menús instantáneos",
         "Los submenús se abren sin los 400 ms de espera por defecto. Se nota al cerrar sesión.",
         Registry(&[szd(HKCU, r"Control Panel\Desktop", "MenuShowDelay", "0", "400")])) },
+    tw("startup_no_delay", System, "Apps de inicio sin esperas",
+        "Windows retrasa unos segundos las apps que arrancan contigo «para no saturar». En un SSD sobra: arrancan al momento.",
+        Registry(&[
+            dw(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", "StartupDelayInMSec", 0),
+            dw(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", "WaitForIdleState", 0),
+        ])),
+    Tweak { restart_pc: true, ..tw("fast_shutdown", System, "Apagado rápido",
+        "Windows no espera 5–20 segundos a programas colgados al apagar o reiniciar: los cierra a los 2. Guarda tu trabajo antes de apagar.",
+        Registry(&[
+            szd(HKCU, r"Control Panel\Desktop", "AutoEndTasks", "1", "0"),
+            szd(HKCU, r"Control Panel\Desktop", "HungAppTimeout", "2000", "5000"),
+            szd(HKCU, r"Control Panel\Desktop", "WaitToKillAppTimeout", "2000", "20000"),
+            szd(HKLM, r"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", "5000"),
+        ])) },
+    tw("wu_no_auto_reboot", System, "Windows Update no te reinicia el PC",
+        "Las actualizaciones se instalan igual, pero Windows no reinicia solo mientras tienes la sesión abierta (adiós a reinicios en mitad de una partida).",
+        Registry(&[dw(HKLM, r"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoRebootWithLoggedOnUsers", 1)])),
     tw("browser_background_off", System, "Navegadores sin procesos al cerrar",
         "Chrome, Edge, Brave y Vivaldi no se quedan en segundo plano consumiendo RAM al cerrar la ventana (y Edge no se precarga al arrancar Windows). El navegador mostrará «administrado por tu organización».",
         Registry(&[
@@ -226,6 +246,13 @@ pub static TWEAKS: &[Tweak] = &[
             dw(HKCU, r"Software\Microsoft\GameBar", "ShowStartupPanel", 0),
             dw(HKLM, r"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0),
         ])),
+    Tweak { restart_pc: true, ..tw("no_sticky_keys", Gaming, "Sin teclas especiales accidentales",
+        "Pulsar 5 veces Shift (o mantenerlo) ya no abre el aviso de Teclas especiales / filtro en mitad de una partida.",
+        Registry(&[
+            szd(HKCU, r"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510"),
+            szd(HKCU, r"Control Panel\Accessibility\ToggleKeys", "Flags", "58", "62"),
+            szd(HKCU, r"Control Panel\Accessibility\Keyboard Response", "Flags", "122", "126"),
+        ])) },
     tw("game_enhancers", Gaming, "Game Enhancers: prioridad alta automática",
         "Windows lanza Fortnite, Valorant, CS2, Apex, Rocket League, Overwatch y Geometry Dash con prioridad de CPU alta. Lo hace el propio Windows: no necesita Snappy abierto.",
         Registry(&[
